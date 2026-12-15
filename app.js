@@ -102,6 +102,7 @@
     cur = s;
     updateChrome();
     preload(s + 1); preload(s + 2); preload(s - 1);
+    nudgeSoon();
   }
   function updateChrome() {
     if (mode === 'book') {
@@ -124,6 +125,31 @@
     });
   }
 
+  // ---------- "Enter if you dare" / "Flip" nudges ----------
+  var nudge = $('#nudge'), nudgeTxt = nudge.querySelector('.nudge-txt'), nudgeT = null;
+  function hideNudge() { clearTimeout(nudgeT); nudge.classList.remove('show'); nudge.hidden = true; }
+  function nudgeSoon() { hideNudge(); nudgeT = setTimeout(placeNudge, 780); }
+  function placeNudge() {
+    var flipped = false; try { flipped = !!localStorage.getItem('fc-flipped'); } catch (e) {}
+    var kind = mode !== 'book' || busy ? null : cur === 0 ? 'enter' : (cur === 1 && !flipped ? 'flip' : null);
+    if (!kind) { hideNudge(); return; }
+    var r = sideR.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight - BAR;
+    if (!r.width) { hideNudge(); return; }
+    nudgeTxt.textContent = kind === 'enter' ? 'Enter if you dare' : 'Flip the page!';
+    nudge.setAttribute('aria-label', kind === 'enter' ? 'Open the book' : 'Turn the page');
+    nudge.className = 'nudge ' + kind;
+    nudge.hidden = false;
+    var nw = nudge.offsetWidth, nh = nudge.offsetHeight, x, y, place;
+    if (kind === 'enter' && W - r.right >= nw + 24) { place = 'right'; x = r.right + 14; y = r.top + r.height * 0.42 - nh / 2; }
+    else if (kind === 'flip' && H - r.bottom >= nh + 6) { place = 'below'; x = r.right - nw + 10; y = r.bottom + 4; }
+    else { place = 'inside'; x = r.right - nw - 16; y = r.bottom - nh - 16; }
+    nudge.classList.add('at-' + place);
+    nudge.style.left = Math.max(8, Math.min(x, W - nw - 10)) + 'px'; nudge.style.top = Math.max(8, Math.min(y, H - nh - 4)) + 'px';
+    requestAnimationFrame(function () { nudge.classList.add('show'); });
+  }
+  nudge.addEventListener('click', function (e) { e.stopPropagation(); turn(1); });
+  window.addEventListener('resize', function () { if (!nudge.hidden) nudgeSoon(); });
+
   function finishTurn() {
     if (!busy) return;
     var b = busy; busy = null;
@@ -132,6 +158,8 @@
     renderSpread(b.to);
   }
   function turn(dir) {
+    if (dir > 0 && cur >= 1) { try { localStorage.setItem('fc-flipped', '1'); } catch (e) {} }
+    hideNudge();
     if (busy) finishTurn();
     var to = cur + dir;
     if (to < 0 || to >= nspreads()) return;

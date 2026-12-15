@@ -277,3 +277,25 @@ body.is-loading #stage{opacity:0}
 @media (max-width:560px){.btn-heckle span{display:none}.btn-heckle svg{width:18px;height:18px}}
 @media (min-width:900px){.has-heckles .heckles{bottom:var(--barh);border-bottom:1px solid rgba(233,213,154,.18)}.hk-ex .heckles{bottom:0;border-bottom:0}}
 .logo>span:first-child{margin-bottom:.12em}
+
+/* ---------- open / flip nudges ---------- */
+.nudge{position:fixed;z-index:15;display:flex;align-items:center;gap:6px;background:none;border:0;padding:6px;cursor:pointer;
+  color:#F7E7BC;font:400 26px/1 'Sancreek',serif;letter-spacing:.02em;white-space:nowrap;
+  text-shadow:.03em .03em 0 #E8251B,.06em .06em 0 #9c150f,.09em .09em 0 #3a0c08,.12em .16em .1em rgba(0,0,0,.7);
+  opacity:0;transform:rotate(-5deg) scale(.9);transition:opacity .5s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+.nudge.show{opacity:1;transform:rotate(-5deg) scale(1)}
+.nudge[hidden]{display:none}
+.nudge-arrow{width:64px;height:32px;flex-shrink:0;fill:none;stroke:#F7E7BC;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(2px 2px 0 #9c150f)}
+.nudge.show .nudge-arrow{animation:nudgebob 1.4s ease-in-out infinite}
+@keyframes nudgebob{0%,100%{transform:translateX(0)}50%{transform:translateX(-7px)}}
+.nudge.at-right .nudge-arrow{order:0}
+/* flip: arrow points up-right at the page corner, after the text */
+.nudge.flip{font-size:21px}
+.nudge.flip .nudge-arrow{order:2;transform:scaleX(-1) rotate(-25deg)}
+.nudge.flip.show .nudge-arrow{animation:nudgeflip 1.4s ease-in-out infinite}
+@keyframes nudgeflip{0%,100%{transform:scaleX(-1) rotate(-25deg) translate(0,0)}50%{transform:scaleX(-1) rotate(-25deg) translate(-6px,-3px)}}
+.nudge.at-inside{background:rgba(20,12,8,.82);border-radius:999px;padding:8px 16px 8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.nudge.at-inside .nudge-arrow{display:none}
+.nudge:hover{transform:rotate(-5deg) scale(1.06)}
+@media (max-height:519px) and (orientation:landscape){.nudge{font-size:18px}.nudge.flip{font-size:15px}.nudge-arrow{width:44px;height:22px}}
+@media (prefers-reduced-motion:reduce){.nudge .nudge-arrow{animation:none!important}}
