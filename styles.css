@@ -12,7 +12,7 @@ html,body{margin:0;height:100%}
 body{
   background:
     radial-gradient(ellipse 70% 60% at 50% 42%, rgba(255,196,120,.13), rgba(255,170,90,0) 70%),
-    radial-gradient(ellipse 120% 100% at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,.62) 100%),
+    radial-gradient(ellipse farthest-corner at 50% 45%, rgba(0,0,0,0) 56%, rgba(0,0,0,.2) 72%, rgba(0,0,0,.48) 88%, rgba(0,0,0,.7) 100%),
     #2a1a12 url(img/wood.jpg?v=3) center/cover fixed;
   color:var(--tan); font-family:'Special Elite','Courier New',monospace;
   overflow:hidden; -webkit-tap-highlight-color:transparent;
@@ -166,7 +166,7 @@ body.is-loading #stage{opacity:0}
 .loader{position:fixed;inset:0;z-index:60;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
   background:
     radial-gradient(ellipse 60% 50% at 50% 45%, rgba(255,196,120,.16), rgba(255,170,90,0) 70%),
-    radial-gradient(ellipse 120% 100% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.7) 100%),
+    radial-gradient(ellipse farthest-corner at 50% 45%, rgba(0,0,0,0) 48%, rgba(0,0,0,.2) 64%, rgba(0,0,0,.5) 84%, rgba(0,0,0,.76) 100%),
     #2a1a12 url(img/wood.jpg?v=3) center/cover;
   transition:opacity .6s ease, visibility .6s}
 .loader.done{opacity:0;visibility:hidden}
@@ -302,3 +302,11 @@ body.is-loading #stage{opacity:0}
 /* touch: no iOS image press-highlight, callout or selection while swiping pages */
 .book,.book *,.feed img,.lb-frame img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
 @media (hover:none){.btn-logo:hover .logo,.toc-row:hover{transform:none}.nudge.show:hover{transform:rotate(-5deg) scale(1)}}
+
+/* desktop: warm lamp-light in the middle of the table, corners falling off into shadow */
+@media (min-width:900px){
+  body{background:
+    radial-gradient(ellipse 62% 56% at 50% 44%, rgba(255,190,110,.2), rgba(255,170,90,.06) 55%, rgba(255,170,90,0) 78%),
+    radial-gradient(ellipse farthest-corner at 50% 45%, rgba(0,0,0,0) 58%, rgba(0,0,0,.25) 74%, rgba(0,0,0,.58) 90%, rgba(0,0,0,.82) 100%),
+    #2a1a12 url(img/wood.jpg?v=3) center/cover fixed}
+}
