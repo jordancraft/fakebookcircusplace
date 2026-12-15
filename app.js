@@ -42,9 +42,30 @@
     });
     return d;
   }
+  // Cache built page nodes (small LRU) so moving a page between the book and the
+  // turning leaf reuses already-decoded images instead of re-creating them (no flash).
+  var pageCache = {}, pageOrder = [];
+  function getPage(i) {
+    var d = pageCache[i];
+    if (!d) {
+      d = pageCache[i] = makePage(i);
+      d.querySelectorAll('img').forEach(function (img) { img.decoding = 'sync'; if (img.decode) img.decode().catch(function () {}); });
+    }
+    pageOrder = pageOrder.filter(function (x) { return x !== i; }); pageOrder.push(i);
+    for (var j = 0; pageOrder.length > 12 && j < pageOrder.length - 1; ) {
+      var old = pageOrder[j], n = pageCache[old];
+      if (n && n.isConnected) { j++; continue; }
+      delete pageCache[old]; pageOrder.splice(j, 1);
+    }
+    return d;
+  }
   function fill(el, i) {
+    if (i == null) { el.textContent = ''; return; }
+    var d = getPage(i);
+    if (el.firstChild === d && el.childNodes.length === 1) return;
+    d.style.transform = '';
     el.textContent = '';
-    if (i != null) el.appendChild(makePage(i));
+    el.appendChild(d);
   }
 
   // ---------- labels ----------
@@ -118,7 +139,9 @@
   function preload(s) {
     if (s < 0 || s >= nspreads()) return;
     spreadPages(s).forEach(function (i) {
-      if (i == null || preloaded[i]) return;
+      if (i == null) return;
+      getPage(i);
+      if (preloaded[i]) return;
       preloaded[i] = 1;
       var re = /src="([^"]+)"/g, m;
       while ((m = re.exec(PAGES[i].html))) { var im = new Image(); im.src = m[1]; }
