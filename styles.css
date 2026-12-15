@@ -340,25 +340,23 @@ body.is-loading #stage{opacity:0}
   .btn-heckle svg{width:17px;height:17px}
 }
 
-/* ---------- marquee sign: print orders + Volume II ---------- */
+/* ---------- little box office ticket, top right ---------- */
 .marquee{display:none}
-.has-box .marquee:not([hidden]){display:flex}
-.marquee{position:fixed;left:50%;top:14px;z-index:16;transform:translateX(-50%);align-items:center;gap:10px;padding:12px 18px;border-radius:7px;white-space:nowrap;
-  background:#6e140e url(img/paper/red.jpg) center/cover;box-shadow:0 0 0 2px #3a0c08,0 0 0 4px rgba(233,213,154,.3),0 12px 28px rgba(0,0,0,.6);transition:opacity .6s}
+.has-box .marquee:not([hidden]){display:block}
+.marquee{position:fixed;top:16px;right:20px;z-index:16;filter:drop-shadow(0 6px 9px rgba(0,0,0,.6));transition:opacity .6s}
 body.is-loading .marquee{opacity:0}
-.marquee::before,.marquee::after{content:"";position:absolute;left:9px;right:9px;height:6px;pointer-events:none;
-  background:radial-gradient(circle at 3px 3px,#fff3c9 0 1.3px,rgba(255,204,118,.6) 2px,transparent 3px) 0 0/16px 6px repeat-x;animation:mqbulbs 1.6s steps(1) infinite}
-.marquee::before{top:2px}.marquee::after{bottom:2px;animation-delay:-.8s}
-@keyframes mqbulbs{50%{background-position:8px 0}}
-.mq-part{background:none;border:0;padding:2px 4px;cursor:pointer;font:400 17px/1.1 'Sancreek',serif;letter-spacing:.04em;color:var(--cream);
-  text-shadow:2px 2px 0 #3a0c08;transition:color .2s,transform .2s}
-.mq-part:hover,.mq-part:focus-visible{color:#fff6dc;transform:scale(1.04);outline:none}
-.mq-star{color:#ffd27a;font-size:12px;text-shadow:0 0 8px rgba(255,200,100,.8)}
-.marquee.mq-feed{position:relative;left:auto;top:auto;transform:none;margin:14px auto 2px;width:max-content;max-width:calc(100% - 28px);box-sizing:border-box;
-  flex-direction:column;gap:6px;padding:14px 18px;white-space:normal;text-align:center}
-.mq-feed .mq-star{display:none}
-.mq-feed .mq-part{font-size:16px}
-@media (prefers-reduced-motion:reduce){.marquee::before,.marquee::after{animation:none}}
+.mq-ticket{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 22px 9px;border:0;cursor:pointer;
+  background:#8d1b13 url(img/paper/red.jpg) center/cover;color:var(--cream);transform:rotate(4deg);transition:transform .3s cubic-bezier(.3,1.6,.5,1);
+  -webkit-mask:radial-gradient(circle at 0 50%,transparent 6px,#000 6.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 6px,#000 6.5px) right/51% 100% no-repeat;
+          mask:radial-gradient(circle at 0 50%,transparent 6px,#000 6.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 6px,#000 6.5px) right/51% 100% no-repeat}
+.mq-ticket::after{content:"";position:absolute;inset:4px 11px;border:1px dashed rgba(245,217,160,.5);border-radius:2px;pointer-events:none}
+.mq-ticket b{font:400 18px/1 'Sancreek',serif;letter-spacing:.03em;text-shadow:2px 2px 0 #3a0c08}
+.mq-k{font:9px/1 'Special Elite',monospace;letter-spacing:1.5px;text-transform:uppercase;color:#f5d9a0;white-space:nowrap}
+.mq-ticket:hover,.mq-ticket:focus-visible{transform:rotate(0deg) scale(1.07);outline:none}
+body:not(.is-loading) .mq-ticket{animation:mqin .8s .5s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes mqin{from{transform:translateY(-24px) rotate(16deg);opacity:0}}
+.has-box .marquee.mq-feed:not([hidden]){display:flex;justify-content:flex-end;position:relative;top:auto;right:auto;padding:12px 16px 2px}
+@media (prefers-reduced-motion:reduce){body:not(.is-loading) .mq-ticket{animation:none}}
 
 /* ---------- ticket stubs (contents, tabs, feed end) ---------- */
 .bo-stub,.bo-tab,.bo-go,.bo-ticket{position:relative;border:0;

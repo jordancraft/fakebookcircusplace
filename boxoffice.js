@@ -249,17 +249,17 @@
   });
   $('[data-bo-again]', ov).addEventListener('click', function () { showForm('submit'); setTab('submit'); input.focus(); });
 
-  // ---------- marquee sign over the book ----------
+  // ---------- little ticket in the top right corner ----------
   var mq = $('#marquee');
   function placeMarquee() {
     var body = document.body, book = document.getElementById('book');
-    if (body.classList.contains('mode-feed')) { mq.classList.add('mq-feed'); mq.style.top = ''; mq.hidden = false; return; }
+    if (body.classList.contains('mode-feed')) { mq.classList.add('mq-feed'); mq.hidden = false; return; }
     mq.classList.remove('mq-feed');
     if (!book || book.hidden) { mq.hidden = true; return; }
     mq.hidden = false;
-    var top = book.getBoundingClientRect().top, h = mq.offsetHeight;
-    if (top < h + 24) { mq.hidden = true; return; }                  // no room above the book: the nav button covers it
-    mq.style.top = Math.max(10, Math.round((top - h) / 2)) + 'px';
+    var r = book.getBoundingClientRect(), w = mq.offsetWidth, h = mq.offsetHeight;
+    var above = r.top >= h + 26, beside = window.innerWidth - r.right >= w + 30;
+    mq.hidden = !(above || beside);                 // no room: the nav's Box Office button covers it
   }
   window.addEventListener('fc:layout', placeMarquee);
   window.addEventListener('resize', function () { setTimeout(placeMarquee, 200); });
