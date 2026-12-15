@@ -390,7 +390,7 @@
   window.addEventListener('hashchange', function () { var p = fromHash(); if (p != null) goPage(p); });
 
   // ---------- loader ----------
-  var loader = $('#loader'), ldNo = $('#ld-no');
+  var loader = $('#loader'), ldNo = null;
 
   function runLoader() {
     var urls = ['img/wood.jpg', 'img/cover.jpg', 'img/panorama-outside.jpg', 'img/paper/charcoal-l.jpg', 'img/paper/charcoal-r.jpg',
@@ -400,7 +400,7 @@
     var done = 0, total = urls.length + 1, shown = 0, target = 0, t0 = Date.now(), finished = false;
     function tick() {
       if (shown < target) shown = Math.min(target, shown + 2);
-      ldNo.textContent = 'No. ' + pad(shown);
+      if (ldNo) ldNo.textContent = 'No. ' + pad(shown);
       if (shown >= 84 && Date.now() - t0 > 3300) { finish(); return; }
       requestAnimationFrame(tick);
     }
