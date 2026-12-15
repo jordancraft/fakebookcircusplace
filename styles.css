@@ -470,19 +470,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:345px){.can-side .where{display:none}}
 html.sw-open,html.sw-open body{overflow:hidden;overscroll-behavior:none}
 html.sw-open #stage,html.sw-open #marquee{display:none!important}
-.sw{position:fixed;inset:0;z-index:90;background:#1c120c url(img/wood.jpg?v=3) center/cover;touch-action:none;overscroll-behavior:none;animation:fade .25s ease}
-.sw::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse farthest-corner at 50% 50%,rgba(0,0,0,0) 35%,rgba(0,0,0,.65) 100%)}
+.sw{position:fixed;inset:0;z-index:90;background:#1c120c url(img/wood.jpg?v=3) center/cover;touch-action:none;overscroll-behavior:none}
+/* nothing in here animates or fades: WebKit (Safari, Instagram on iPhone) can leave a frame blank or half painted
+   when a fade, transition or animation sits on or around it */
 .sw-safe{position:absolute;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);right:env(safe-area-inset-right)}
 .sw-spin{position:absolute;left:0;top:0;transform-origin:0 0}
-.sw-frame{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:transparent;opacity:0;transition:opacity .45s ease}
-.sw.ready .sw-frame{opacity:1}
-.sw-wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;transition:opacity .3s}
+.sw-frame{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#1c120c}
+.sw-wait{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;
+  background:#1c120c url(img/wood.jpg?v=3) center/cover}
 .sw-wait b{font:400 36px/1.05 'Sancreek',serif;color:#F7E7BC;
-  text-shadow:.03em .03em 0 #E8251B,.06em .06em 0 #9c150f,.09em .09em 0 #3a0c08,.12em .16em .1em rgba(0,0,0,.7);animation:swbob 1.6s ease-in-out infinite alternate}
-.sw-wait span{font:13px 'Special Elite',monospace;letter-spacing:3px;text-transform:uppercase;color:var(--tan);opacity:.85}
-.sw.ready .sw-wait{opacity:0}
-@keyframes swbob{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-@media (prefers-reduced-motion:reduce){.sw-wait b{animation:none}}
+  text-shadow:.03em .03em 0 #E8251B,.06em .06em 0 #9c150f,.09em .09em 0 #3a0c08,.12em .16em .1em rgba(0,0,0,.7)}
+.sw-wait span{font:13px 'Special Elite',monospace;letter-spacing:3px;text-transform:uppercase;color:rgba(230,213,176,.85)}
+.sw.ready .sw-wait{display:none}
 /* inside the turned frame */
 .sideways .btn-upright{display:inline-flex;align-items:center;gap:6px;opacity:1;color:var(--cream)}
 .btn-upright svg{width:12px;height:12px;flex-shrink:0;fill:none;stroke:var(--exred);stroke-width:3.4;stroke-linecap:round}

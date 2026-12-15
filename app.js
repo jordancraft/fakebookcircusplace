@@ -474,13 +474,15 @@
   // ---------- loader ----------
   var loader = $('#loader'), ldNo = null;
 
+  // in-app browsers (Instagram, Facebook, Threads, TikTok...) never turn, so the tip shows on every visit there
+  var inApp = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Barcelona|Threads|TikTok|musical_ly|Bytedance|Snapchat|LinkedInApp/i.test(navigator.userAgent || '');
   function rotateHint() {
     var h = $('#rotate-hint');
     if (!h || !canSide()) return;
-    try { if (sessionStorage.getItem('fc-rot')) return; sessionStorage.setItem('fc-rot', '1'); } catch (e) {}
+    if (!inApp) try { if (sessionStorage.getItem('fc-rot')) return; sessionStorage.setItem('fc-rot', '1'); } catch (e) {}
     h.hidden = false;
     requestAnimationFrame(function () { h.classList.add('show'); });
-    var t = setTimeout(hide, 9000);
+    var t = setTimeout(hide, inApp ? 15000 : 9000);
     function hide() {
       clearTimeout(t); window.removeEventListener('resize', onResize);
       h.classList.remove('show'); setTimeout(function () { h.hidden = true; }, 500);
@@ -522,17 +524,21 @@
     f.title = 'Fakebook Circusplace, sideways';
     f.src = location.pathname + (q ? q + '&' : '?') + 'sideways' + (p ? '#page-' + p : '');
     var me = sw = { el: el, safe: el.firstChild, spin: el.firstChild.firstChild, frame: f, t0: Date.now() };
-    me.spin.appendChild(f);
     function ready() {
       if (sw !== me || el.classList.contains('ready')) return;
       el.classList.add('ready');
-      try { f.contentWindow.focus(); } catch (e) {}
+      // nudge the frame's size for a moment: WebKit sometimes leaves a frame unpainted until it reflows
+      f.style.height = 'calc(100% - 1px)';
+      setTimeout(function () { f.style.height = ''; }, 60);
     }
     f.addEventListener('load', function () { setTimeout(ready, Math.max(0, 700 - (Date.now() - me.t0))); });
     setTimeout(ready, 6000);
     body.appendChild(el);
     document.documentElement.classList.add('sw-open');
     swFit();
+    // only now add the frame: WebKit (Instagram's engine on iPhone) works out which part of a frame it has to
+    // paint from its first layout, and doesn't redo it when the frame turns, leaving part of the book blank
+    me.spin.appendChild(f);
     window.addEventListener('resize', swResize);
     try {                                   // the back button closes it; we put the reader on their page ourselves
       history.scrollRestoration = 'manual';
