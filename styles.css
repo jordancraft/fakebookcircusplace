@@ -207,3 +207,24 @@ body.is-loading #stage{opacity:0}
 .book::after{top:0;bottom:0;left:0;right:0;border-radius:calc(var(--k)*3px)}
 .book.closed-front::after,.book.single::after{left:50%;right:0;top:0;bottom:0}
 .book.closed-back::after{right:50%;left:0;top:0;bottom:0}
+
+/* sideways phones: slimmer bar, more book */
+@media (max-height:519px) and (orientation:landscape){
+  :root{--barh:40px}
+  .bar{font-size:12px;letter-spacing:2px}
+  .btn{font-size:11px;letter-spacing:2px;padding:6px 6px}
+  .where{min-width:140px;font-size:11px}
+  .where b{font-size:13px}
+  .logo{font-size:12px}
+  .btn-logo .lbl{display:none}
+}
+/* portrait tip */
+.rotate-hint{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;z-index:30;
+  display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 28px);padding:10px 16px 10px 12px;border:1px solid rgba(233,213,154,.35);border-radius:999px;
+  background:rgba(20,12,8,.92);color:var(--tan);font:13px/1.3 'Special Elite',monospace;letter-spacing:1px;text-align:left;cursor:pointer;
+  box-shadow:0 10px 30px rgba(0,0,0,.6);transition:opacity .45s,transform .45s}
+.rotate-hint.show{opacity:1;transform:translate(-50%,0)}
+.rotate-hint svg{width:30px;height:30px;flex-shrink:0;fill:none;stroke:var(--exred);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rotate-hint .ph{transform-origin:24px 20px;animation:rot 2.4s ease-in-out infinite}
+@keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.rotate-hint .ph{animation:none}}

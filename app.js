@@ -66,8 +66,11 @@
   var mode = null, cur = 0, busy = null, k = 1;
 
   function layoutBook() {
+    var short = window.innerHeight < 520;
+    BAR = short ? 40 : 56;
+    var mx = short ? 20 : 48, my = short ? 12 : 36;
     var W = window.innerWidth, H = window.innerHeight - BAR;
-    k = view === 'one' ? Math.min((W - 48) / 960, (H - 36) / 768) : Math.min((W - 48) / 1920, (H - 36) / 768);
+    k = view === 'one' ? Math.min((W - mx) / 960, (H - my) / 768) : Math.min((W - mx) / 1920, (H - my) / 768);
     book.classList.toggle('single', view === 'one');
     k = Math.max(k, 0.2);
     book.style.setProperty('--k', k);
@@ -241,7 +244,7 @@
   // ---------- mode switching ----------
   function wantMode() {
     var W = window.innerWidth, H = window.innerHeight;
-    return (W >= 760 && W / H > 1.15) ? 'book' : 'feed';
+    return (W >= 560 && W / H > 1.15) ? 'book' : 'feed';
   }
   function currentPage() {
     if (mode === 'book') { var sp = spreadPages(cur); return sp[0] != null ? sp[0] : sp[1]; }
@@ -392,6 +395,17 @@
   // ---------- loader ----------
   var loader = $('#loader'), ldNo = null;
 
+  function rotateHint() {
+    var h = $('#rotate-hint');
+    if (!h || mode !== 'feed' || window.innerWidth >= window.innerHeight) return;
+    try { if (sessionStorage.getItem('fc-rot')) return; sessionStorage.setItem('fc-rot', '1'); } catch (e) {}
+    h.hidden = false;
+    requestAnimationFrame(function () { h.classList.add('show'); });
+    function hide() { h.classList.remove('show'); setTimeout(function () { h.hidden = true; }, 500); }
+    h.addEventListener('click', hide);
+    window.addEventListener('resize', hide, { once: true });
+    setTimeout(hide, 7000);
+  }
   function runLoader() {
     var urls = ['img/wood.jpg', 'img/cover.jpg', 'img/panorama-outside.jpg', 'img/paper/charcoal-l.jpg', 'img/paper/charcoal-r.jpg',
       'img/paper/black.jpg', 'img/paper/red.jpg', 'img/paper/stripes.jpg', 'img/paper/glue.jpg'];
@@ -407,6 +421,7 @@
     function bump() { done++; target = Math.round(84 * done / total); }
     function finish() {
       if (finished) return; finished = true;
+      setTimeout(rotateHint, 900);
       loader.classList.add('done');
       body.classList.remove('is-loading');
       setTimeout(function () { loader.hidden = true; }, 700);
