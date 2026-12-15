@@ -13,7 +13,7 @@ body{
   background:
     radial-gradient(ellipse 70% 60% at 50% 42%, rgba(255,196,120,.13), rgba(255,170,90,0) 70%),
     radial-gradient(ellipse 120% 100% at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,.62) 100%),
-    #2a1a12 url(img/wood.jpg) center/cover fixed;
+    #2a1a12 url(img/wood.jpg?v=2) center/cover fixed;
   color:var(--tan); font-family:'Special Elite','Courier New',monospace;
   overflow:hidden; -webkit-tap-highlight-color:transparent;
 }
@@ -166,7 +166,7 @@ body.is-loading #stage{opacity:0}
   background:
     radial-gradient(ellipse 60% 50% at 50% 45%, rgba(255,196,120,.16), rgba(255,170,90,0) 70%),
     radial-gradient(ellipse 120% 100% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.7) 100%),
-    #2a1a12 url(img/wood.jpg) center/cover;
+    #2a1a12 url(img/wood.jpg?v=2) center/cover;
   transition:opacity .6s ease, visibility .6s}
 .loader.done{opacity:0;visibility:hidden}
 .balloon-rise{position:absolute;left:50%;bottom:0;width:min(26vw,120px);margin-left:calc(min(26vw,120px) / -2);
