@@ -409,11 +409,12 @@
     setTimeout(hide, 7000);
   }
   // whimsical bouncy letters in the logo
-  document.querySelectorAll('.logo > span').forEach(function (s) {
-    var t = s.textContent; s.textContent = '';
+  // big-top marquee arch on the first line of the logo
+  document.querySelectorAll('.logo > span:first-child').forEach(function (s) {
+    var t = s.textContent, n = t.length; s.textContent = '';
     t.split('').forEach(function (c, i) {
-      var e = document.createElement('i'); e.textContent = c;
-      e.style.transform = 'translateY(' + (Math.sin(i * 1.3) * 0.04).toFixed(3) + 'em) rotate(' + (Math.sin(i * 2.1) * 3).toFixed(1) + 'deg)';
+      var e = document.createElement('i'), x = (i - (n - 1) / 2) / ((n - 1) / 2); e.textContent = c;
+      e.style.transform = 'translateY(' + (x * x * 0.18).toFixed(3) + 'em) rotate(' + (x * 9).toFixed(1) + 'deg)';
       s.appendChild(e);
     });
   });
