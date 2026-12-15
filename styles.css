@@ -162,20 +162,20 @@ body.is-loading #stage{opacity:0}
 @media (max-width:560px){.btn-logo .lbl{display:none}.logo{font-size:13px}.logo-lg{font-size:34px}}
 
 /* ---------- loader ---------- */
-.loader{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+.loader{position:fixed;inset:0;z-index:60;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
   background:
     radial-gradient(ellipse 60% 50% at 50% 45%, rgba(255,196,120,.16), rgba(255,170,90,0) 70%),
     radial-gradient(ellipse 120% 100% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.7) 100%),
     #2a1a12 url(img/wood.jpg) center/cover;
   transition:opacity .6s ease, visibility .6s}
 .loader.done{opacity:0;visibility:hidden}
-.tent{width:min(60vw,300px);height:auto;filter:drop-shadow(0 16px 20px rgba(0,0,0,.6));animation:bob 2.4s ease-in-out infinite}
-.tent .flag{transform-origin:131px 36px;animation:flap .7s ease-in-out infinite alternate}
-.tent .eye{animation:blink 3.2s infinite;transform-origin:130px 196px}
-.tent .bulbs circle{fill:#FFE6A0;animation:chase 1.2s linear infinite}
-.ld-label{display:flex;align-items:baseline;gap:12px}
-@keyframes chase{0%,40%{fill:#FFE6A0;filter:drop-shadow(0 0 4px #FFC24A)}50%,100%{fill:#5a3a1c;filter:none}}
-@keyframes flap{from{transform:skewY(-8deg) scaleX(.9)}to{transform:skewY(6deg) scaleX(1.05)}}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes blink{0%,44%,52%,100%{opacity:0}46%,50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.tent,.tent *{animation:none!important}}
+.balloon-rise{position:absolute;left:50%;bottom:0;width:min(26vw,120px);margin-left:calc(min(26vw,120px) / -2);
+  animation:rise 3.4s cubic-bezier(.35,.1,.55,1) infinite}
+.balloon-sway{animation:sway 2.1s ease-in-out infinite alternate;transform-origin:50% 40%}
+.balloon{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 18px 18px rgba(0,0,0,.45))}
+.balloon .string{animation:wiggle 1.4s ease-in-out infinite alternate;transform-origin:60px 132px}
+.ld-label{position:relative;z-index:2}
+@keyframes rise{0%{transform:translateY(105%)}100%{transform:translateY(calc(-100vh - 10%))}}
+@keyframes sway{from{transform:translateX(-18px) rotate(-5deg)}to{transform:translateX(18px) rotate(5deg)}}
+@keyframes wiggle{from{transform:skewX(-6deg)}to{transform:skewX(7deg)}}
+@media (prefers-reduced-motion:reduce){.balloon-rise,.balloon-sway,.balloon *{animation:none!important}.balloon-rise{bottom:35%}}

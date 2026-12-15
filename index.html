@@ -21,29 +21,24 @@
 <body class="is-loading">
 
 <div id="loader" class="loader" role="status" aria-label="Loading">
-  <svg class="tent" viewBox="0 0 260 260" aria-hidden="true">
-    <defs>
-      <clipPath id="tb"><path d="M62 150 H198 L206 214 H54 Z"/></clipPath>
-      <clipPath id="tr"><path d="M130 58 L208 150 H52 Z"/></clipPath>
-    </defs>
-    <g class="bulbs"></g>
-    <line x1="130" y1="58" x2="130" y2="30" stroke="#E9D59A" stroke-width="3"/>
-    <path class="flag" d="M131 30 L156 36 L131 43 Z" fill="#E8251B"/>
-    <g clip-path="url(#tr)">
-      <rect x="40" y="50" width="180" height="110" fill="#F4EEE3"/>
-      <g fill="#B02D1E"><path d="M130 58 L95 160 H113 Z"/><path d="M130 58 L131 160 H149 Z"/><path d="M130 58 L167 160 H185 Z"/><path d="M130 58 L59 160 H77 Z"/><path d="M130 58 L203 160 H221 Z"/></g>
-    </g>
-    <g fill="#B02D1E" stroke="#4A0F0F" stroke-width="1.5">
-      <path d="M52 150 q9 14 17 0 q9 14 17 0 q9 14 17 0 q9 14 17 0 q9 14 17 0 q9 14 17 0 q9 14 17 0 q9 14 17 0 q9 14 17 0 z"/>
-    </g>
-    <g clip-path="url(#tb)">
-      <rect x="40" y="150" width="180" height="70" fill="#F4EEE3"/>
-      <g fill="#B02D1E"><rect x="54" y="150" width="17" height="70"/><rect x="88" y="150" width="17" height="70"/><rect x="122" y="150" width="17" height="70"/><rect x="156" y="150" width="17" height="70"/><rect x="190" y="150" width="17" height="70"/></g>
-    </g>
-    <path d="M114 214 V186 q16 -22 32 0 V214 Z" fill="#1A1513"/>
-    <path class="eye" d="M124 196 q6 -5 12 0 q-6 5 -12 0z" fill="#E9D59A"/>
-    <line x1="48" y1="214" x2="212" y2="214" stroke="#4A0F0F" stroke-width="3"/>
-  </svg>
+  <div class="balloon-rise" aria-hidden="true">
+    <div class="balloon-sway">
+      <svg class="balloon" viewBox="0 0 120 300">
+        <defs>
+          <radialGradient id="bg" cx="38%" cy="32%" r="70%">
+            <stop offset="0" stop-color="#FF5A47"/>
+            <stop offset=".45" stop-color="#D9261A"/>
+            <stop offset="1" stop-color="#7E0F0B"/>
+          </radialGradient>
+        </defs>
+        <path class="string" d="M60 132 C 52 160, 70 185, 58 212 S 66 260, 60 298" fill="none" stroke="#E6D5B0" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+        <path d="M60 6 C 92 6, 112 32, 112 62 C 112 96, 84 122, 64 128 L 60 128 L 56 128 C 36 122, 8 96, 8 62 C 8 32, 28 6, 60 6 Z" fill="url(#bg)"/>
+        <path d="M53 128 L67 128 L63 137 L57 137 Z" fill="#9E1A12"/>
+        <ellipse cx="38" cy="36" rx="11" ry="17" transform="rotate(-28 38 36)" fill="#fff" opacity=".38"/>
+        <ellipse cx="33" cy="57" rx="3.5" ry="5" fill="#fff" opacity=".25"/>
+      </svg>
+    </div>
+  </div>
   <div class="ld-label"><span class="lb-ex">EXHIBIT</span> <span id="ld-no" class="lb-no">No. 000</span></div>
 </div>
 

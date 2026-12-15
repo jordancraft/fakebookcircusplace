@@ -375,14 +375,7 @@
 
   // ---------- loader ----------
   var loader = $('#loader'), ldNo = $('#ld-no');
-  (function bulbs() {
-    var g = loader.querySelector('.bulbs'), n = 20, out = '';
-    for (var i = 0; i < n; i++) {
-      var a = Math.PI * (0.92 + 1.16 * i / (n - 1)), x = 130 + 118 * Math.cos(a), y = 150 + 118 * Math.sin(a);
-      out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.2" style="animation-delay:' + (-(i % 4) * 0.3).toFixed(2) + 's"/>';
-    }
-    g.innerHTML = out;
-  })();
+
   function runLoader() {
     var urls = ['img/wood.jpg', 'img/cover.jpg', 'img/panorama-outside.jpg', 'img/paper/charcoal-l.jpg', 'img/paper/charcoal-r.jpg',
       'img/paper/black.jpg', 'img/paper/red.jpg', 'img/paper/stripes.jpg', 'img/paper/glue.jpg'];
@@ -392,7 +385,7 @@
     function tick() {
       if (shown < target) shown = Math.min(target, shown + 2);
       ldNo.textContent = 'No. ' + pad(shown);
-      if (shown >= 84 && Date.now() - t0 > 1400) { finish(); return; }
+      if (shown >= 84 && Date.now() - t0 > 3300) { finish(); return; }
       requestAnimationFrame(tick);
     }
     function bump() { done++; target = Math.round(84 * done / total); }
