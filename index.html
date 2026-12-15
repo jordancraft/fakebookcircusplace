@@ -24,11 +24,11 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="preload" href="fonts/sancreek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/special-elite.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261215g">
+<link rel="stylesheet" href="styles.css?v=20261215h">
 </head>
 <body class="is-loading">
 
-<button id="rotate-hint" class="rotate-hint" hidden aria-label="Dismiss tip"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="ph" x="16" y="6" width="16" height="28" rx="3"/><path d="M8 30a16 16 0 0 0 16 12" /><path d="M20 40l4 2-2 4"/></svg><span>Turn your phone sideways to read it like a real book</span></button>
+<button id="rotate-hint" class="rotate-hint" type="button" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="ph" x="16" y="6" width="16" height="28" rx="3"/><path d="M8 30a16 16 0 0 0 16 12" /><path d="M20 40l4 2-2 4"/></svg><span>Tap here, then turn your phone sideways to read it like a real book</span></button>
 <div id="loader" class="loader" role="status" aria-label="Loading">
   <div class="balloon-rise" aria-hidden="true">
     <div class="balloon-sway">
@@ -65,6 +65,7 @@
 
 <nav id="bar" class="bar" aria-label="Book navigation">
   <div class="bar-start">
+    <button class="btn btn-upright" id="btn-upright" type="button" aria-label="Exit the sideways view" title="Back to scrolling"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Exit</span></button>
     <button class="btn btn-logo" id="btn-contents" type="button" aria-haspopup="dialog" aria-label="Contents"><span class="logo" aria-hidden="true"><span>Fakebook</span><span>Circusplace</span></span><span class="lbl">Contents</span></button>
     <button class="btn btn-box" id="btn-box" type="button" aria-haspopup="dialog" aria-controls="boxoffice" title="Print orders and Volume II submissions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v4.2a1.8 1.8 0 0 0 0 3.6V18H2v-4.2a1.8 1.8 0 0 0 0-3.6z"/></svg><span>Box Office</span></button>
   </div>
@@ -74,6 +75,7 @@
     <button class="btn arrow" id="btn-next" type="button" aria-label="Next page">&#9654;</button>
   </div>
   <div class="bar-end">
+    <button class="btn btn-side" id="btn-side" type="button" aria-label="Read it sideways, like a real book" title="Read it sideways, like a real book"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="6" width="16" height="28" rx="3"/><path d="M8 30a16 16 0 0 0 16 12"/><path d="M20 40l4 2-2 4"/></svg></button>
     <button class="btn btn-heckle" id="btn-heckle" type="button" aria-controls="heckles" title="Heckle the whole show"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Heckle</span></button>
     <button class="btn" id="btn-view" type="button">One page</button>
     <button class="btn" id="btn-random" type="button" title="Jump to a random exhibit">Step right up</button>
@@ -172,10 +174,10 @@
       <small><span id="hk-left">280</span> left · be rude to the listing, not to people</small>
     </form>
 </aside>
-<script src="pages.js?v=20261215g"></script>
-<script src="app.js?v=20261215g"></script>
-<script src="heckle-config.js?v=20261215g"></script>
-<script src="heckles.js?v=20261215g"></script>
-<script src="boxoffice.js?v=20261215g"></script>
+<script src="pages.js?v=20261215h"></script>
+<script src="app.js?v=20261215h"></script>
+<script src="heckle-config.js?v=20261215h"></script>
+<script src="heckles.js?v=20261215h"></script>
+<script src="boxoffice.js?v=20261215h"></script>
 </body>
 </html>

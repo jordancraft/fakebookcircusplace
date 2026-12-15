@@ -106,6 +106,7 @@
   }
   window.heckleShow = function (no) { setCtx(no); };
   window.heckleHide = function () { if (cur !== 0) setOpen(false); };
+  window.heckleOpen = function (no) { if (cur !== no) setCtx(no); setOpen(true); };
   navBtn.addEventListener('click', function (e) {
     e.stopPropagation();
     if (root.classList.contains('hk-open') && cur === 0) { setOpen(false); return; }
@@ -140,6 +141,15 @@
     }).catch(function () { form.dataset.msg = 'The ringmaster dropped that one. Try again.'; })
       .then(function () { send.disabled = false; });
   });
+
+  // sideways book: you can read the heckles, but typing happens upright (the keyboard can't turn)
+  if (window.fcUpright) {
+    var up = document.createElement('button');
+    up.type = 'button'; up.className = 'hk-upright';
+    up.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="6" width="16" height="28" rx="3"/><path d="M8 30a16 16 0 0 0 16 12"/><path d="M20 40l4 2-2 4"/></svg>Turn upright to heckle';
+    form.parentNode.insertBefore(up, form);
+    up.addEventListener('click', function (e) { e.stopPropagation(); window.fcUpright({ heckle: cur || 0 }); });
+  }
 
   api.counts().then(function (rows) { rows.forEach(function (r) { counts[r.exhibit] = r.n; }); if (cur != null) setCount(cur, counts[cur] || 0); });
 })();

@@ -29,6 +29,7 @@
   }
   function openBox(t) {
     t = t === 'submit' ? 'submit' : 'order';
+    if (window.fcUpright) { window.fcUpright({ box: t }); return; }   // sideways book: forms happen upright
     if (ov.hidden) opener = document.activeElement;
     var c = $('#contents'); if (c) c.hidden = true;
     setTab(t);

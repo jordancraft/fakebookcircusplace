@@ -8,6 +8,12 @@
   try { if (localStorage.getItem('fc-view') === 'one') view = 'one'; } catch (e) {}
   function nspreads() { return view === 'one' ? N : NS2; }
   var BAR = 56;
+  // ?sideways: this copy of the site sits in a frame that the page around it has turned 90 degrees
+  // (see "sideways book" below), so it always shows the book
+  var SIDE = (function () {
+    try { return /[?&]sideways(?:[=&]|$)/.test(location.search) && window.parent !== window && !!window.parent.fcSideways; } catch (e) { return false; }
+  })();
+  if (SIDE) document.documentElement.classList.add('sideways');
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var body = document.body;
@@ -249,7 +255,7 @@
     if (mode === 'book') { layoutBook(); renderSpread(spreadOf(keep)); }
     laidOut();
   }
-  function laidOut() { try { window.dispatchEvent(new Event('fc:layout')); } catch (e) {} }
+  function laidOut() { sideFlag(); try { window.dispatchEvent(new Event('fc:layout')); } catch (e) {} }
 
   // ---------- feed mode ----------
   var feedBuilt = false, fk = 1, io = null;
@@ -307,6 +313,7 @@
 
   // ---------- mode switching ----------
   function wantMode() {
+    if (SIDE) return 'book';
     var W = window.innerWidth, H = window.innerHeight;
     return (W >= 560 && W / H > 1.15) ? 'book' : 'feed';
   }
@@ -430,6 +437,7 @@
 
   function boxOpen() { return document.documentElement.classList.contains('bo-open'); }
   document.addEventListener('keydown', function (e) {
+    if (sw) { if (e.key === 'Escape') closeSideways(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || boxOpen()) return;
     if (!lb.hidden) {
       if (e.key === 'Escape') lbClose();
@@ -438,6 +446,7 @@
       return;
     }
     if (!contents.hidden) { if (e.key === 'Escape') closeOverlay(contents); return; }
+    if (SIDE && e.key === 'Escape' && !document.documentElement.classList.contains('hk-open')) { window.fcUpright(); return; }
     if (mode !== 'book') return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); turn(1); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turn(-1); }
@@ -467,15 +476,106 @@
 
   function rotateHint() {
     var h = $('#rotate-hint');
-    if (!h || mode !== 'feed' || window.innerWidth >= window.innerHeight) return;
+    if (!h || !canSide()) return;
     try { if (sessionStorage.getItem('fc-rot')) return; sessionStorage.setItem('fc-rot', '1'); } catch (e) {}
     h.hidden = false;
     requestAnimationFrame(function () { h.classList.add('show'); });
-    function hide() { h.classList.remove('show'); setTimeout(function () { h.hidden = true; }, 500); }
-    h.addEventListener('click', hide);
-    window.addEventListener('resize', hide, { once: true });
-    setTimeout(hide, 7000);
+    var t = setTimeout(hide, 9000);
+    function hide() {
+      clearTimeout(t); window.removeEventListener('resize', onResize);
+      h.classList.remove('show'); setTimeout(function () { h.hidden = true; }, 500);
+    }
+    function onResize() { if (window.innerWidth > window.innerHeight) hide(); }
+    h.addEventListener('click', function () { hide(); openSideways(); });
+    window.addEventListener('resize', onResize);
   }
+
+  // ---------- sideways book ----------
+  // Instagram's in-app browser (and any phone with rotation lock on) stays upright when the phone turns,
+  // so the page never gets a landscape screen and never switches to the book. Instead we turn the book:
+  // a frame the size of the screen, rotated 90 degrees, holding the site in book mode (?sideways).
+  var touchy = !!(window.matchMedia && matchMedia('(hover: none)').matches && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window));
+  function canSide() { return !SIDE && touchy && mode === 'feed' && window.innerHeight > window.innerWidth && window.innerHeight >= 460; }
+  function sideFlag() { document.documentElement.classList.toggle('can-side', canSide()); }
+  var sw = null, swPushed = false, swAfter = null;
+  function swFit() {
+    if (!sw) return;
+    var W = sw.safe.clientWidth, H = sw.safe.clientHeight, st = sw.spin.style;
+    st.width = H + 'px'; st.height = W + 'px';
+    st.transform = 'translate(' + W + 'px,0) rotate(90deg)';
+  }
+  function swResize() {
+    if (!sw) return;
+    if (window.innerWidth > window.innerHeight) closeSideways();   // the browser turned after all: use the real thing
+    else swFit();
+  }
+  function openSideways() {
+    if (sw || SIDE) return;
+    var p = currentPage();
+    var q = location.search.replace(/([?&]boxoffice)=[^&]*/, '$1');
+    var el = document.createElement('div');
+    el.className = 'sw';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'The book, sideways');
+    el.innerHTML = '<div class="sw-safe"><div class="sw-spin"><div class="sw-wait"><b>Turn your phone sideways</b><span>The big top is going up&hellip;</span></div></div></div>';
+    var f = document.createElement('iframe');
+    f.className = 'sw-frame';
+    f.title = 'Fakebook Circusplace, sideways';
+    f.src = location.pathname + (q ? q + '&' : '?') + 'sideways' + (p ? '#page-' + p : '');
+    var me = sw = { el: el, safe: el.firstChild, spin: el.firstChild.firstChild, frame: f, t0: Date.now() };
+    me.spin.appendChild(f);
+    function ready() {
+      if (sw !== me || el.classList.contains('ready')) return;
+      el.classList.add('ready');
+      try { f.contentWindow.focus(); } catch (e) {}
+    }
+    f.addEventListener('load', function () { setTimeout(ready, Math.max(0, 700 - (Date.now() - me.t0))); });
+    setTimeout(ready, 6000);
+    body.appendChild(el);
+    document.documentElement.classList.add('sw-open');
+    swFit();
+    window.addEventListener('resize', swResize);
+    try {                                   // the back button closes it; we put the reader on their page ourselves
+      history.scrollRestoration = 'manual';
+      history.pushState({ fcsw: 1 }, ''); swPushed = true;
+    } catch (e) {}
+  }
+  function closeSideways(action, fromPop) {
+    if (!sw) return;
+    var p = null;
+    try { p = sw.frame.contentWindow.fcPage(); } catch (e) {}       // the page they turned to
+    window.removeEventListener('resize', swResize);
+    if (sw.el.parentNode) sw.el.parentNode.removeChild(sw.el);
+    sw = null;
+    document.documentElement.classList.remove('sw-open');
+    function after() {
+      if (wantMode() !== mode) applyMode(p);
+      else if (p != null) goPage(p);
+      if (action && action.box && window.openBoxOffice) window.openBoxOffice(action.box);
+      else if (action && action.heckle != null && window.heckleOpen) {
+        if (action.heckle && exPage[action.heckle] != null) lbOpen(action.heckle);
+        window.heckleOpen(action.heckle);
+      }
+    }
+    if (swPushed && !fromPop) {          // take back the history entry we added, then land on the page
+      swPushed = false; swAfter = after;
+      history.back();
+      setTimeout(function () { if (swAfter === after) { swAfter = null; after(); } }, 700);
+    } else { swPushed = false; after(); }
+  }
+  window.addEventListener('popstate', function () {
+    if (sw) { closeSideways(null, true); return; }
+    if (swAfter) { var f = swAfter; swAfter = null; f(); }
+  });
+  if (SIDE) {
+    // typing (heckles, the Box Office) happens upright: the keyboard can't turn sideways
+    window.fcUpright = function (action) { try { window.parent.fcSideways.close(action || null); } catch (e) {} };
+    window.fcPage = function () { return currentPage(); };
+    $('#btn-upright').addEventListener('click', function (e) { e.stopPropagation(); window.fcUpright(); });
+  } else {
+    window.fcSideways = { close: function (a) { setTimeout(function () { closeSideways(a); }, 0); } };
+    $('#btn-side').addEventListener('click', function (e) { e.stopPropagation(); openSideways(); });
+  }
+
   // whimsical bouncy letters in the logo
   // big-top marquee arch on the first line of the logo
   document.querySelectorAll('.logo > span:first-child').forEach(function (s) {
@@ -487,6 +587,7 @@
     });
   });
   function runLoader() {
+    if (SIDE) { loader.hidden = true; body.classList.remove('is-loading'); return; }
     var urls = ['img/wood.jpg', 'img/cover.jpg', 'img/panorama-outside.jpg', 'img/paper/charcoal-l.jpg', 'img/paper/charcoal-r.jpg',
       'img/paper/black.jpg', 'img/paper/red.jpg', 'img/paper/stripes.jpg', 'img/paper/glue.jpg'];
     var p0 = fromHash();
