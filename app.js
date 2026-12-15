@@ -408,6 +408,15 @@
     window.addEventListener('resize', hide, { once: true });
     setTimeout(hide, 7000);
   }
+  // whimsical bouncy letters in the logo
+  document.querySelectorAll('.logo > span').forEach(function (s) {
+    var t = s.textContent; s.textContent = '';
+    t.split('').forEach(function (c, i) {
+      var e = document.createElement('i'); e.textContent = c;
+      e.style.transform = 'translateY(' + (Math.sin(i * 1.3) * 0.04).toFixed(3) + 'em) rotate(' + (Math.sin(i * 2.1) * 3).toFixed(1) + 'deg)';
+      s.appendChild(e);
+    });
+  });
   function runLoader() {
     var urls = ['img/wood.jpg', 'img/cover.jpg', 'img/panorama-outside.jpg', 'img/paper/charcoal-l.jpg', 'img/paper/charcoal-r.jpg',
       'img/paper/black.jpg', 'img/paper/red.jpg', 'img/paper/stripes.jpg', 'img/paper/glue.jpg'];

@@ -147,10 +147,13 @@ body.is-loading #stage{opacity:0}
 
 /* ---------- logo ---------- */
 .logo{display:inline-flex;flex-direction:column;align-items:center;font-family:'Sancreek',serif;font-weight:400;line-height:.92;
-  color:#F2DFA7;letter-spacing:.02em;font-size:17px;text-transform:none;
+  color:#F4E2AE;letter-spacing:.02em;font-size:17px;text-transform:none;
   text-shadow:
-    -.05em -.05em 0 #2a1608, .05em -.05em 0 #2a1608, -.05em .05em 0 #2a1608, .05em .05em 0 #2a1608,
-    .07em .07em 0 #b07a45, .1em .1em 0 #8a5a2b, .13em .13em 0 #6b3f1d, .16em .16em 0 #2a1608, .2em .22em .1em rgba(0,0,0,.6)}
+    -.03em -.03em 0 #7d1a12,.03em -.03em 0 #7d1a12,-.03em .03em 0 #7d1a12,.03em .03em 0 #7d1a12,0 -.035em 0 #7d1a12,0 .035em 0 #7d1a12,-.035em 0 0 #7d1a12,.035em 0 0 #7d1a12,
+    .05em .05em 0 #F4E2AE,
+    .065em .065em 0 #c99257,.08em .08em 0 #b67c42,.095em .095em 0 #9c6532,.11em .11em 0 #7d4a22,
+    .125em .125em 0 #6e1710,.135em .14em 0 #4a0f0a,.16em .18em .12em rgba(0,0,0,.65)}
+.logo i{display:inline-block;font-style:normal}
 .logo span:last-child{font-size:1.02em}
 .btn-logo{display:flex;align-items:center;gap:12px;opacity:1;padding:4px 6px}
 .btn-logo .lbl{opacity:.8}
