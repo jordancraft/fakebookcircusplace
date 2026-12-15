@@ -316,6 +316,7 @@
     lbImg.src = 'img/exhibits/ex' + pad(no) + '.jpg';
     lbImg.alt = alt;
     lbNo.textContent = 'No. ' + pad(no);
+    if (window.heckleShow) window.heckleShow(no);
     var i = exNos.indexOf(no);
     [exNos[i - 1], exNos[i + 1]].forEach(function (n) { if (n) { var im = new Image(); im.src = 'img/exhibits/ex' + pad(n) + '.jpg'; } });
   }
@@ -327,6 +328,7 @@
   function lbOpen(no) { lbShow(no); openOverlay(lb); }
   function lbClose() {
     closeOverlay(lb);
+    if (window.heckleHide) window.heckleHide();
     if (lbCur != null) {
       var pi = exPage[lbCur];
       if (mode === 'book' && spreadOf(pi) !== cur) goPage(pi);

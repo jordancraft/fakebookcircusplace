@@ -86,8 +86,21 @@
   <button class="lb-arrow lb-prev" type="button" aria-label="Previous exhibit">&#9664;</button>
   <figure>
     <div class="lb-frame"><img id="lb-img" alt=""></div>
-    <figcaption><span class="lb-ex">EXHIBIT</span> <span id="lb-no" class="lb-no"></span></figcaption>
+    <figcaption><span class="lb-ex">EXHIBIT</span> <span id="lb-no" class="lb-no"></span>
+      <button id="hk-toggle" class="hk-toggle" type="button" aria-controls="heckles" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Heckle <span id="hk-count" class="hk-count"></span></button>
+    </figcaption>
   </figure>
+  <aside id="heckles" class="heckles empty" aria-label="Heckles">
+    <header><h3>Heckles <span id="hk-title"></span></h3><button id="hk-close" class="hk-x" type="button" aria-label="Close heckles">&times;</button></header>
+    <ol id="hk-list" class="hk-list" aria-live="polite"></ol>
+    <p class="hk-empty">Dead silence in the tent. Be the first to heckle.</p>
+    <form id="hk-form" class="hk-form" autocomplete="off">
+      <input id="hk-name" maxlength="40" placeholder="Your carny name (optional)" aria-label="Your name">
+      <div class="hk-row"><textarea id="hk-body" maxlength="280" rows="2" placeholder="Shout something from the bleachers..." aria-label="Your heckle" required></textarea>
+      <button id="hk-send" type="submit">Heckle</button></div>
+      <small><span id="hk-left">280</span> left · be rude to the listing, not to people</small>
+    </form>
+  </aside>
   <button class="lb-arrow lb-next" type="button" aria-label="Next exhibit">&#9654;</button>
 </div>
 
@@ -95,5 +108,7 @@
 
 <script src="pages.js"></script>
 <script src="app.js"></script>
+<script src="heckle-config.js"></script>
+<script src="heckles.js"></script>
 </body>
 </html>

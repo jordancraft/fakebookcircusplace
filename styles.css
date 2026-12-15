@@ -228,3 +228,41 @@ body.is-loading #stage{opacity:0}
 .rotate-hint .ph{transform-origin:24px 20px;animation:rot 2.4s ease-in-out infinite}
 @keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){.rotate-hint .ph{animation:none}}
+/* ---------- heckles (live viewer commentary) ---------- */
+.hk-toggle,.heckles{display:none}
+.has-heckles .hk-toggle{display:inline-flex;align-items:center;gap:7px;margin-left:10px;background:none;border:1px solid rgba(233,213,154,.4);border-radius:999px;
+  padding:6px 13px 6px 11px;color:var(--tan);font:13px 'Special Elite',monospace;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
+.hk-toggle:hover,.hk-toggle[aria-expanded="true"]{border-color:var(--exred);color:var(--cream)}
+.hk-toggle svg{width:15px;height:15px;fill:var(--exred)}
+.hk-count{color:var(--exred);font-family:'Sancreek',serif;letter-spacing:1px}
+.has-heckles .heckles{display:flex;flex-direction:column;position:absolute;top:0;right:0;bottom:0;width:min(360px,100vw);z-index:5;
+  background:#17100c url(img/paper/black.jpg) center/cover;border-left:1px solid rgba(233,213,154,.18);box-shadow:-20px 0 50px rgba(0,0,0,.6);
+  transform:translateX(105%);transition:transform .35s cubic-bezier(.3,.7,.2,1);color:var(--cream);font-family:'Special Elite',monospace}
+.lightbox.hk-open .heckles{transform:none}
+@media (min-width:900px){.lightbox{transition:padding-right .35s}.lightbox.hk-open{padding-right:360px}
+  .lightbox.hk-open .lb-frame img{max-width:calc(92vw - 376px)}.lightbox.hk-open .lb-next{right:364px}}
+.heckles header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;border-bottom:1px dashed rgba(233,213,154,.25)}
+.heckles h3{margin:0;font:400 24px 'Sancreek',serif;color:var(--gold);letter-spacing:1px}
+.heckles h3 span{color:var(--exred);font-size:18px;margin-left:6px}
+.hk-x{background:none;border:0;color:var(--tan);font-size:28px;line-height:1;cursor:pointer;padding:0 4px}
+.hk-list{list-style:none;margin:0;padding:10px 16px;overflow-y:auto;flex:1;overscroll-behavior:contain}
+.hk-item{margin:0 0 10px;padding:10px 12px;background:rgba(238,225,191,.07);border-left:3px solid var(--exred);border-radius:2px}
+.hk-item.fresh{animation:hkin .5s ease-out}
+@keyframes hkin{from{opacity:0;transform:translateY(8px);background:rgba(232,37,27,.25)}}
+.hk-meta{display:flex;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:1px;color:var(--tan);opacity:.85;margin-bottom:4px}
+.hk-meta b{font-weight:400;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hk-item p{margin:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+.hk-empty{display:none;margin:0;padding:30px 24px;text-align:center;color:var(--tan);opacity:.7;font-size:14px;flex:1}
+.heckles.empty .hk-empty{display:block}.heckles.empty .hk-list{flex:0}
+.hk-form{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px dashed rgba(233,213,154,.25);display:flex;flex-direction:column;gap:8px;position:relative}
+.hk-form input,.hk-form textarea{width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);border:1px solid rgba(233,213,154,.25);border-radius:3px;color:var(--cream);
+  font:14px 'Special Elite',monospace;padding:8px 10px;resize:none}
+.hk-form input:focus,.hk-form textarea:focus{outline:none;border-color:var(--exred)}
+.hk-row{display:flex;gap:8px;align-items:stretch}
+.hk-row button{background:var(--exred);color:var(--cream);border:0;border-radius:3px;padding:0 14px;font:400 16px 'Sancreek',serif;letter-spacing:1px;cursor:pointer}
+.hk-row button:disabled{opacity:.5}
+.hk-form small{font-size:11px;color:var(--tan);opacity:.7;letter-spacing:.5px}
+.hk-form[data-msg]:not([data-msg=""])::after{content:attr(data-msg);display:block;margin-top:-4px;font-size:12px;color:var(--exred)}
+@media (max-width:899px){.has-heckles .heckles{top:auto;height:min(70vh,70dvh);width:100%;border-left:0;border-top:1px solid rgba(233,213,154,.25);
+  transform:translateY(105%);border-radius:12px 12px 0 0}.lightbox.hk-open .heckles{transform:none}}
+@media (prefers-reduced-motion:reduce){.heckles,.lightbox{transition:none!important}.hk-item.fresh{animation:none}}
