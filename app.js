@@ -359,6 +359,7 @@
 
   // ---------- lightbox ----------
   var lb = $('#lightbox'), lbImg = $('#lb-img'), lbNo = $('#lb-no'), lbCur = null;
+  lbImg.decoding = 'sync';
   function lbShow(no) {
     lbCur = no;
     var p = PAGES[exPage[no]];
