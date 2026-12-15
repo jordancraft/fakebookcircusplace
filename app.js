@@ -76,9 +76,25 @@
     book.classList.toggle('closed-front', view === 'one' || s === 0);
     book.classList.toggle('closed-back', view !== 'one' && s === NS2 - 1);
   }
+  function edges(n, dir, k) {
+    var out = [], u = Math.max(1, k * 1.6);
+    for (var i = 1; i <= n; i++) out.push((dir * i * u).toFixed(1) + 'px ' + (i * u * 0.55).toFixed(1) + 'px 0 ' + (i % 2 ? '#d8ccb0' : '#a99b7e'));
+    if (n) out.push((dir * (n + 1) * u).toFixed(1) + 'px ' + ((n + 1) * u * 0.55).toFixed(1) + 'px 0 #6d6250');
+    return out.join(',');
+  }
+  function stack(s) {
+    var total = nspreads() - 1, f = total ? s / total : 0, max = 7;
+    var closed = view === 'one' ? false : (s === 0 || s === NS2 - 1);
+    var single = view === 'one';
+    var nl = single || closed ? 0 : Math.max(1, Math.round(max * f));
+    var nr = closed ? 0 : Math.max(1, Math.round(max * (1 - f)));
+    sideL.style.boxShadow = edges(nl, -1, k);
+    sideR.style.boxShadow = edges(nr, 1, k);
+  }
   function renderSpread(s) {
     var sp = spreadPages(s);
     fill(sideL, sp[0]); fill(sideR, sp[1]);
+    stack(s);
     setClosed(s);
     cur = s;
     updateChrome();
