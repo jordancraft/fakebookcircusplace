@@ -46,6 +46,7 @@
   var lb = $('#lightbox'), panel = $('#heckles'), list = $('#hk-list'), form = $('#hk-form'),
       nameIn = $('#hk-name'), bodyIn = $('#hk-body'), left = $('#hk-left'), btn = $('#hk-toggle'), cnt = $('#hk-count'),
       title = $('#hk-title'), send = $('#hk-send');
+  var navBtn = $('#btn-heckle'), sub = $('#hk-sub'), root = document.documentElement;
   var cur = null, timer = null, seen = {}, counts = {}, lastPost = 0;
   try { nameIn.value = localStorage.getItem('fc-heckle-name') || ''; } catch (e) {}
 
@@ -84,29 +85,41 @@
     var no = cur; if (no == null) return;
     api.list(no).then(function (items) { render(no, items, initial); }).catch(function () {});
   }
-  function isOpen() { return !lb.hidden && lb.classList.contains('hk-open'); }
-  function poll() { clearInterval(timer); timer = setInterval(function () { if (!lb.hidden && !document.hidden) load(false); }, 4000); }
+    function poll() { clearInterval(timer); timer = setInterval(function () { if (root.classList.contains('hk-open') && !document.hidden) load(false); }, 4000); }
 
   // called by app.js whenever the lightbox shows an exhibit
-  window.heckleShow = function (no) {
+  function setCtx(no) {
     cur = no;
-    title.textContent = 'No. ' + String(no).padStart(3, '0');
+    root.classList.toggle('hk-ex', !!no);
+    title.textContent = no ? 'No. ' + String(no).padStart(3, '0') : 'The Whole Show';
+    sub.textContent = no ? '' : 'Overall feedback for the ringmaster. Love it, hate it, tell us.';
+    bodyIn.placeholder = no ? 'Shout something from the bleachers...' : 'What did you think of the show?';
     cnt.textContent = counts[no] ? counts[no] : '';
     list.innerHTML = ''; seen = {}; panel.classList.add('empty');
     load(true); poll();
-  };
-  window.heckleHide = function () { clearInterval(timer); timer = null; };
+  }
+  function setOpen(open) {
+    root.classList.toggle('hk-open', open);
+    btn.setAttribute('aria-expanded', open); navBtn.setAttribute('aria-expanded', open && cur === 0);
+    if (!open) { clearInterval(timer); timer = null; }
+    else if (window.matchMedia('(min-width:900px)').matches) setTimeout(function () { bodyIn.focus(); }, 300);
+  }
+  window.heckleShow = function (no) { setCtx(no); };
+  window.heckleHide = function () { if (cur !== 0) setOpen(false); };
+  navBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (root.classList.contains('hk-open') && cur === 0) { setOpen(false); return; }
+    setCtx(0); setOpen(true);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && root.classList.contains('hk-open') && cur === 0) setOpen(false);
+  });
 
   btn.addEventListener('click', function (e) {
     e.stopPropagation();
-    var open = !lb.classList.contains('hk-open');
-    lb.classList.toggle('hk-open', open);
-    btn.setAttribute('aria-expanded', open);
-    try { localStorage.setItem('fc-hk-open', open ? '1' : ''); } catch (er) {}
-    if (open && window.matchMedia('(min-width:900px)').matches) setTimeout(function () { bodyIn.focus(); }, 300);
+    setOpen(!root.classList.contains('hk-open'));
   });
-  try { if (localStorage.getItem('fc-hk-open') && window.matchMedia('(min-width:900px)').matches) { lb.classList.add('hk-open'); btn.setAttribute('aria-expanded', true); } } catch (e) {}
-  $('#hk-close').addEventListener('click', function (e) { e.stopPropagation(); lb.classList.remove('hk-open'); btn.setAttribute('aria-expanded', false); try { localStorage.setItem('fc-hk-open', ''); } catch (er) {} });
+  $('#hk-close').addEventListener('click', function (e) { e.stopPropagation(); setOpen(false); });
   panel.addEventListener('click', function (e) { e.stopPropagation(); });
   panel.addEventListener('keydown', function (e) { if (e.key !== 'Escape') e.stopPropagation(); });
 
