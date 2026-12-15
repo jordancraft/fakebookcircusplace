@@ -202,3 +202,8 @@ body.is-loading #stage{opacity:0}
 .book:not(.closed-front):not(.closed-back):not(.single) .side-r::after{background:linear-gradient(270deg,rgba(255,255,255,.05) 0,rgba(0,0,0,0) 4%,rgba(0,0,0,0) 82%,rgba(255,240,210,.06) 90%,rgba(0,0,0,.32) 100%)}
 .book.closed-front .side-r::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
   background:linear-gradient(90deg,rgba(0,0,0,.35) 0,rgba(255,255,255,.08) 1.2%,rgba(0,0,0,0) 3%)}
+/* no hardcover board: pages sit straight on the table */
+.book::before{display:none}
+.book::after{top:0;bottom:0;left:0;right:0;border-radius:calc(var(--k)*3px)}
+.book.closed-front::after,.book.single::after{left:50%;right:0;top:0;bottom:0}
+.book.closed-back::after{right:50%;left:0;top:0;bottom:0}
