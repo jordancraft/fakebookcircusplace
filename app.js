@@ -154,23 +154,28 @@
   function nudgeSoon() { hideNudge(); nudgeT = setTimeout(placeNudge, 780); }
   function placeNudge() {
     var flipped = false; try { flipped = !!localStorage.getItem('fc-flipped'); } catch (e) {}
-    var kind = mode !== 'book' || busy ? null : cur === 0 ? 'enter' : (cur === 1 && !flipped ? 'flip' : null);
+    var atEnd = cur === nspreads() - 1 && document.documentElement.classList.contains('has-box');
+    var kind = mode !== 'book' || busy ? null : cur === 0 ? 'enter' : (cur === 1 && !flipped ? 'flip' : (atEnd ? 'order' : null));
     if (!kind) { hideNudge(); return; }
-    var r = sideR.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight - BAR;
+    var r = (kind === 'order' && view !== 'one' ? sideL : sideR).getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight - BAR;
     if (!r.width) { hideNudge(); return; }
-    nudgeTxt.textContent = kind === 'enter' ? 'Enter if you dare' : 'Flip the page!';
-    nudge.setAttribute('aria-label', kind === 'enter' ? 'Open the book' : 'Turn the page');
+    nudgeTxt.textContent = kind === 'enter' ? 'Enter if you dare' : kind === 'order' ? 'Take one home' : 'Flip the page!';
+    nudge.setAttribute('aria-label', kind === 'enter' ? 'Open the book' : kind === 'order' ? 'Order a print copy' : 'Turn the page');
     nudge.className = 'nudge ' + kind;
     nudge.hidden = false;
     var nw = nudge.offsetWidth, nh = nudge.offsetHeight, x, y, place;
-    if (kind === 'enter' && W - r.right >= nw + 24) { place = 'right'; x = r.right + 14; y = r.top + r.height * 0.42 - nh / 2; }
+    if (kind !== 'flip' && W - r.right >= nw + 24) { place = 'right'; x = r.right + 14; y = r.top + r.height * 0.42 - nh / 2; }
     else if (kind === 'flip' && H - r.bottom >= nh + 6) { place = 'below'; x = r.right - nw + 10; y = r.bottom + 4; }
     else { place = 'inside'; x = r.right - nw - 16; y = r.bottom - nh - 16; }
     nudge.classList.add('at-' + place);
     nudge.style.left = Math.max(8, Math.min(x, W - nw - 10)) + 'px'; nudge.style.top = Math.max(8, Math.min(y, H - nh - 4)) + 'px';
     requestAnimationFrame(function () { nudge.classList.add('show'); });
   }
-  nudge.addEventListener('click', function (e) { e.stopPropagation(); turn(1); });
+  nudge.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (nudge.classList.contains('order')) { hideNudge(); if (window.openBoxOffice) window.openBoxOffice('order'); }
+    else turn(1);
+  });
   window.addEventListener('resize', function () { if (!nudge.hidden) nudgeSoon(); });
 
   function finishTurn() {
@@ -242,7 +247,9 @@
     btnView.textContent = v === 'one' ? 'Two pages' : 'One page';
     btnView.setAttribute('aria-label', v === 'one' ? 'Show two pages at a time' : 'Show one page at a time');
     if (mode === 'book') { layoutBook(); renderSpread(spreadOf(keep)); }
+    laidOut();
   }
+  function laidOut() { try { window.dispatchEvent(new Event('fc:layout')); } catch (e) {} }
 
   // ---------- feed mode ----------
   var feedBuilt = false, fk = 1, io = null;
@@ -264,6 +271,12 @@
       slot.appendChild(pg);
       frag.appendChild(slot);
     });
+    var end = document.createElement('aside');
+    end.className = 'feed-end';
+    end.innerHTML = '<p>That&rsquo;s the show, folks</p>' +
+      '<button type="button" class="bo-stub" data-booth="order"><span>Now accepting</span>Print orders</button>' +
+      '<button type="button" class="bo-stub" data-booth="submit"><span>Volume II</span>Submit your freaks</button>';
+    frag.appendChild(end);
     feed.appendChild(frag);
     io = new IntersectionObserver(function (ents) {
       ents.forEach(function (e) {
@@ -320,6 +333,7 @@
       else { buildFeed(); layoutFeed(); if (keep) feedGo(keep, false); }
     } else if (m === 'book') { layoutBook(); renderSpread(cur); }
     else layoutFeed();
+    laidOut();
   }
 
   function goPage(i, smooth) {
@@ -414,8 +428,9 @@
     goPage(exPage[no], true);
   });
 
+  function boxOpen() { return document.documentElement.classList.contains('bo-open'); }
   document.addEventListener('keydown', function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || boxOpen()) return;
     if (!lb.hidden) {
       if (e.key === 'Escape') lbClose();
       else if (e.key === 'ArrowRight') lbStep(1);
@@ -435,6 +450,7 @@
   document.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; } }, { passive: true });
   document.addEventListener('touchend', function (e) {
     if (tx == null) return;
+    if (boxOpen() || !contents.hidden) { tx = null; return; }
     var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
     tx = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;

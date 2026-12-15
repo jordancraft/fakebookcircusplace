@@ -4,6 +4,8 @@ The web edition of the cursed coffee table book. Live at https://fakebookcircus.
 
 Static site, no build step: `index.html`, `styles.css`, `app.js`, and `pages.js` (the book's 104 pages). Images are in `img/`.
 
+Heckles and the Box Office run on Supabase (`heckle-config.js`). The Box Office takes print order requests (`print_orders` table) and Volume II submissions (`submissions` table, screenshots in the private `submissions` storage bucket). Visitors can only add to them; review them in the Supabase dashboard. `boxOffice: true` in `heckle-config.js` switches it on, and `?boxoffice-demo` previews it without sending anything.
+
 © 2026 Craft Creative. All rights reserved.
 
 Wood table texture: "Wood Table 001" by Poly Haven (CC0), https://polyhaven.com/a/wood_table_001

@@ -339,3 +339,123 @@ body.is-loading #stage{opacity:0}
   .btn-heckle span,.btn-box span{display:none}
   .btn-heckle svg{width:17px;height:17px}
 }
+
+/* ---------- marquee sign: print orders + Volume II ---------- */
+.marquee{display:none}
+.has-box .marquee:not([hidden]){display:flex}
+.marquee{position:fixed;left:50%;top:14px;z-index:16;transform:translateX(-50%);align-items:center;gap:10px;padding:12px 18px;border-radius:7px;white-space:nowrap;
+  background:#6e140e url(img/paper/red.jpg) center/cover;box-shadow:0 0 0 2px #3a0c08,0 0 0 4px rgba(233,213,154,.3),0 12px 28px rgba(0,0,0,.6);transition:opacity .6s}
+body.is-loading .marquee{opacity:0}
+.marquee::before,.marquee::after{content:"";position:absolute;left:9px;right:9px;height:6px;pointer-events:none;
+  background:radial-gradient(circle at 3px 3px,#fff3c9 0 1.3px,rgba(255,204,118,.6) 2px,transparent 3px) 0 0/16px 6px repeat-x;animation:mqbulbs 1.6s steps(1) infinite}
+.marquee::before{top:2px}.marquee::after{bottom:2px;animation-delay:-.8s}
+@keyframes mqbulbs{50%{background-position:8px 0}}
+.mq-part{background:none;border:0;padding:2px 4px;cursor:pointer;font:400 17px/1.1 'Sancreek',serif;letter-spacing:.04em;color:var(--cream);
+  text-shadow:2px 2px 0 #3a0c08;transition:color .2s,transform .2s}
+.mq-part:hover,.mq-part:focus-visible{color:#fff6dc;transform:scale(1.04);outline:none}
+.mq-star{color:#ffd27a;font-size:12px;text-shadow:0 0 8px rgba(255,200,100,.8)}
+.marquee.mq-feed{position:relative;left:auto;top:auto;transform:none;margin:14px auto 2px;width:max-content;max-width:calc(100% - 28px);box-sizing:border-box;
+  flex-direction:column;gap:6px;padding:14px 18px;white-space:normal;text-align:center}
+.mq-feed .mq-star{display:none}
+.mq-feed .mq-part{font-size:16px}
+@media (prefers-reduced-motion:reduce){.marquee::before,.marquee::after{animation:none}}
+
+/* ---------- ticket stubs (contents, tabs, feed end) ---------- */
+.bo-stub,.bo-tab,.bo-go,.bo-ticket{position:relative;border:0;
+  -webkit-mask:radial-gradient(circle at 0 50%,transparent 9px,#000 9.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 9px,#000 9.5px) right/51% 100% no-repeat;
+          mask:radial-gradient(circle at 0 50%,transparent 9px,#000 9.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 9px,#000 9.5px) right/51% 100% no-repeat}
+.bo-stub::after,.bo-tab::after,.bo-go::after,.bo-ticket::after{content:"";position:absolute;inset:5px 15px;border:1px dashed rgba(245,217,160,.45);border-radius:2px;pointer-events:none}
+.bo-stub,.bo-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:13px 20px 12px;cursor:pointer;
+  font:400 21px/1.05 'Sancreek',serif;letter-spacing:.02em;color:var(--cream);text-shadow:2px 2px 0 #3a0c08;
+  background:#8d1b13 url(img/paper/red.jpg) center/cover;transition:transform .2s,filter .2s}
+.bo-stub span,.bo-tab span{font:11px/1 'Special Elite',monospace;letter-spacing:3px;text-transform:uppercase;color:#f5d9a0;text-shadow:none}
+.bo-stub:hover,.bo-stub:focus-visible{transform:rotate(-1.5deg) scale(1.03);filter:brightness(1.12);outline:none}
+.has-box .bo-cta{display:flex;gap:12px;margin-top:22px;padding-top:20px;border-top:1px dashed rgba(233,213,154,.25)}
+.bo-cta{display:none}
+.bo-cta .bo-stub{flex:1}
+
+/* ---------- the box office ---------- */
+.bo-card{position:relative;width:min(94vw,560px);max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:30px 30px 24px;
+  background:#1A1513 url(img/paper/black.jpg) center/cover;box-shadow:0 30px 80px rgba(0,0,0,.8);color:var(--cream);font-family:'Special Elite',monospace}
+.bo-card h2{margin:0 0 18px;text-align:center;font:400 42px/1 'Sancreek',serif;color:var(--gold);text-shadow:3px 3px 0 var(--ox)}
+.bo-tabs{display:flex;gap:10px;margin-bottom:18px}
+.bo-tab{flex:1;background:#2b211c;color:var(--tan);text-shadow:none}
+.bo-tab span{color:var(--tan);opacity:.8}
+.bo-tab::after{border-color:rgba(230,213,176,.25)}
+.bo-tab[aria-selected="true"]{background:#8d1b13 url(img/paper/red.jpg) center/cover;color:var(--cream);text-shadow:2px 2px 0 #3a0c08}
+.bo-tab[aria-selected="true"] span{color:#f5d9a0;opacity:1}
+.bo-tab[aria-selected="true"]::after{border-color:rgba(245,217,160,.45)}
+.bo-tab:focus-visible{outline:none;filter:brightness(1.2)}
+.bo-panel[hidden]{display:none}
+.bo-lede{margin:0 0 16px;font-size:14px;line-height:1.55;color:var(--tan)}
+.bo-lede b{font-weight:400;color:var(--cream)}
+.bo-form{display:flex;flex-direction:column;gap:12px}
+.bo-form[hidden]{display:none}
+.bo-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--tan)}
+.bo-form label em{font-style:normal;text-transform:none;letter-spacing:.3px;opacity:.65}
+.bo-form input:not([type=checkbox]):not([type=file]),.bo-form textarea{width:100%;box-sizing:border-box;margin:0;background:rgba(0,0,0,.38);border:1px solid rgba(233,213,154,.28);border-radius:3px;
+  color:var(--cream);font:16px/1.35 'Special Elite',monospace;letter-spacing:0;text-transform:none;padding:9px 11px;resize:vertical}
+.bo-form input:focus,.bo-form textarea:focus{outline:none;border-color:var(--exred)}
+.bo-form input.bad,.bo-form textarea.bad{border-color:#ff6a5c}
+.bo-form ::placeholder{color:rgba(230,213,176,.42)}
+.bo-row{display:flex;gap:12px}
+.bo-form label.bo-copies{width:92px;flex-shrink:0}
+.bo-form label.bo-grow{flex:1;min-width:0}
+.bo-form label.bo-check{flex-direction:row;align-items:flex-start;gap:10px;text-transform:none;letter-spacing:.2px;font-size:13px;line-height:1.45;color:var(--cream);cursor:pointer}
+.bo-check input{width:18px;height:18px;margin:1px 0 0;accent-color:#E8251B;flex-shrink:0}
+.bo-check.bad span{color:#ff8b7f}
+.bo-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.bo-err{margin:0;color:#ff7a6c;font-size:13px;line-height:1.4}
+.bo-err[hidden]{display:none}
+.bo-go{margin-top:2px;padding:15px 20px;cursor:pointer;font:400 23px/1 'Sancreek',serif;letter-spacing:.03em;color:var(--cream);text-shadow:2px 2px 0 #3a0c08;
+  background:#b51f15 url(img/paper/red.jpg) center/cover;transition:filter .2s}
+.bo-go:hover,.bo-go:focus-visible{filter:brightness(1.15);outline:none}
+.bo-go:disabled{filter:saturate(.6) brightness(.85);cursor:progress}
+.bo-fine{margin:0;text-align:center;font-size:11px;color:var(--tan);opacity:.6;letter-spacing:.4px}
+.bo-drop{position:relative;border:2px dashed rgba(233,213,154,.35);border-radius:6px;padding:14px;background:rgba(0,0,0,.25);transition:border-color .2s,background .2s}
+.bo-drop.over{border-color:var(--exred);background:rgba(232,37,27,.12)}
+.bo-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.bo-form label.bo-drop-lbl{align-items:center;gap:4px;padding:4px;cursor:pointer;text-transform:none;letter-spacing:0;text-align:center}
+.bo-drop-lbl svg{width:30px;height:30px;stroke:#E8251B;stroke-width:2.6;stroke-linecap:round;fill:none}
+.bo-drop-lbl b{font:400 21px 'Sancreek',serif;color:var(--cream);letter-spacing:.03em}
+.bo-drop-hint{font-size:12px;color:var(--tan);opacity:.75}
+.bo-file:focus-visible + .bo-drop-lbl{outline:2px solid var(--exred);outline-offset:3px}
+.bo-thumbs{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.bo-thumbs:not(:empty){margin-top:12px}
+.bo-thumbs li{position:relative;width:66px;height:66px;border-radius:3px;overflow:hidden;background:#EEE1BF;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.bo-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.bo-thumbs .bo-noprev{display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;letter-spacing:1px;color:#2B2522}
+.bo-thumbs button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(20,12,8,.85);color:var(--cream);font:16px/22px sans-serif;padding:0;cursor:pointer}
+.bo-done{display:flex;flex-direction:column;align-items:center;gap:18px;padding:6px 0 4px}
+.bo-done[hidden]{display:none}
+.bo-ticket{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:380px;padding:26px 42px;text-align:center;
+  background:#8d1b13 url(img/paper/red.jpg) center/cover;transform:rotate(-2deg);animation:bostamp .55s cubic-bezier(.3,1.5,.5,1)}
+.bo-t-k{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#f5d9a0}
+.bo-ticket b{font:400 27px/1.1 'Sancreek',serif;color:var(--cream);text-shadow:2px 2px 0 #3a0c08}
+.bo-ticket span:last-child{font-size:13px;line-height:1.45;color:#f7e3c0}
+@keyframes bostamp{from{transform:rotate(-9deg) scale(1.3);opacity:0}to{transform:rotate(-2deg) scale(1);opacity:1}}
+.bo-done-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px}
+.bo-link{background:none;border:0;border-bottom:1px dashed rgba(233,213,154,.5);color:var(--tan);font:13px 'Special Elite',monospace;letter-spacing:2px;text-transform:uppercase;padding:4px 2px;cursor:pointer}
+.bo-link:hover,.bo-link:focus-visible{color:var(--cream);border-color:var(--exred);outline:none}
+@media (max-width:560px){
+  .boxoffice{align-items:flex-end}
+  .bo-card{width:100vw;max-height:94vh;max-height:94dvh;padding:24px 18px calc(18px + env(safe-area-inset-bottom));border-radius:12px 12px 0 0}
+  .bo-card h2{font-size:34px;margin-bottom:14px}
+  .bo-tab,.bo-stub{font-size:18px;padding:12px 14px 11px}
+  .bo-tab span,.bo-stub span{letter-spacing:2px;font-size:10px}
+  .bo-cta{flex-direction:column}
+}
+@media (max-height:519px) and (orientation:landscape){
+  .bo-card{max-height:96vh;max-height:96dvh;padding:18px 24px 16px}
+  .bo-card h2{font-size:28px;margin-bottom:10px}
+  .bo-tabs{margin-bottom:12px}.bo-tab{padding:9px 14px 8px;font-size:17px}
+  .bo-lede{font-size:13px;margin-bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){.bo-ticket{animation:none}}
+
+/* end of the phone feed */
+.feed-end{display:none}
+.has-box .feed-end{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 16px 8px;text-align:center}
+.feed-end p{margin:0;font:400 28px/1.1 'Sancreek',serif;color:var(--gold);text-shadow:2px 2px 0 var(--ox)}
+.feed-end .bo-stub{width:min(320px,86vw)}
+@media (max-height:519px) and (orientation:landscape) and (min-width:740px){.bar .btn-box span{display:inline}}

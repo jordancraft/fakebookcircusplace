@@ -24,7 +24,7 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="preload" href="fonts/sancreek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/special-elite.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261215d">
+<link rel="stylesheet" href="styles.css?v=20261215e">
 </head>
 <body class="is-loading">
 
@@ -51,6 +51,11 @@
 </div>
 
 <button id="nudge" class="nudge" type="button" hidden><svg class="nudge-arrow" viewBox="0 0 120 60" aria-hidden="true"><path d="M112 12 C 90 4, 70 30, 84 38 C 96 46, 104 22, 80 20 C 56 18, 34 40, 10 44"/><path d="M22 34 L 9 44 L 24 52"/></svg><span class="nudge-txt"></span></button>
+<div id="marquee" class="marquee" hidden>
+  <button type="button" class="mq-part" data-booth="order">Now accepting print orders</button>
+  <span class="mq-star" aria-hidden="true">&#9733;</span>
+  <button type="button" class="mq-part" data-booth="submit">Volume II now accepting submissions</button>
+</div>
 <main id="stage" aria-live="polite">
   <div id="book" class="book">
     <div class="side side-l"></div>
@@ -83,6 +88,64 @@
     <div class="logo logo-lg" role="img" aria-label="Fakebook Circusplace"><span>Fakebook</span><span>Circusplace</span></div>
     <h2>The Program</h2>
     <ol id="contents-list"></ol>
+    <div class="bo-cta">
+      <button type="button" class="bo-stub" data-booth="order"><span>Now accepting</span>Print orders</button>
+      <button type="button" class="bo-stub" data-booth="submit"><span>Volume II</span>Submissions open</button>
+    </div>
+  </div>
+</div>
+
+<div id="boxoffice" class="overlay boxoffice" role="dialog" aria-modal="true" aria-labelledby="bo-title" hidden>
+  <div class="bo-card">
+    <button class="close" type="button" data-bo-close aria-label="Close">&times;</button>
+    <h2 id="bo-title">The Box Office</h2>
+    <div class="bo-tabs" role="tablist" aria-label="Box Office">
+      <button type="button" class="bo-tab" role="tab" id="bo-tab-order" aria-controls="bo-order" aria-selected="true"><span>Now accepting</span>Print orders</button>
+      <button type="button" class="bo-tab" role="tab" id="bo-tab-submit" aria-controls="bo-submit" aria-selected="false" tabindex="-1"><span>Volume II</span>Submissions</button>
+    </div>
+
+    <section id="bo-order" class="bo-panel" role="tabpanel" aria-labelledby="bo-tab-order">
+      <p class="bo-lede"><b>Take the freak show home.</b> The print edition is now accepting orders. Leave your details and we&rsquo;ll email you the price, shipping and how to pay. Nothing gets charged here.</p>
+      <form id="bo-order-form" class="bo-form" novalidate>
+        <label>Your name<input name="name" maxlength="80" autocomplete="name" required></label>
+        <label>Email<input name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" required></label>
+        <div class="bo-row">
+          <label class="bo-copies">Copies<input name="copies" type="number" min="1" max="25" value="1" inputmode="numeric" required></label>
+          <label class="bo-grow">Shipping to<input name="ship_to" maxlength="120" placeholder="City, state or country" autocomplete="address-level2"></label>
+        </div>
+        <label><span class="bo-l">Anything else? <em>optional</em></span><textarea name="notes" maxlength="1000" rows="2" placeholder="Gift note, rush job, a bulk order for the office group chat&hellip;"></textarea></label>
+        <input class="bo-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="bo-err" role="alert" hidden></p>
+        <button class="bo-go" type="submit">Reserve my copy</button>
+        <p class="bo-fine">Your email is only used for this order.</p>
+      </form>
+      <div class="bo-done" hidden>
+        <div class="bo-ticket"><span class="bo-t-k">Admit one</span><b>Order request received</b><span>Watch your inbox. We&rsquo;ll be in touch with the price and how to pay.</span></div>
+        <div class="bo-done-row"><button type="button" class="bo-link" data-bo-close>Back to the show</button></div>
+      </div>
+    </section>
+
+    <section id="bo-submit" class="bo-panel" role="tabpanel" aria-labelledby="bo-tab-submit" hidden>
+      <p class="bo-lede"><b>Volume II is already in the works.</b> Found a listing that belongs in the freak show? Send the screenshots. If it makes the cut, usernames, profile pictures and faces get blurred, same as Volume I.</p>
+      <form id="bo-submit-form" class="bo-form" novalidate>
+        <div class="bo-drop" id="bo-drop">
+          <input id="bo-files" class="bo-file" type="file" accept="image/*" multiple>
+          <label for="bo-files" class="bo-drop-lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>Add screenshots</b><span class="bo-drop-hint">Up to 6 images, 10 MB each</span></label>
+          <ul class="bo-thumbs" id="bo-thumbs"></ul>
+        </div>
+        <label><span class="bo-l">Credit me as <em>optional</em></span><input name="credit" maxlength="60" placeholder="Leave blank to stay anonymous" autocomplete="nickname"></label>
+        <label><span class="bo-l">Email <em>optional, only to tell you if it made the cut</em></span><input name="email" type="email" maxlength="254" autocomplete="email" inputmode="email"></label>
+        <label><span class="bo-l">The story <em>optional</em></span><textarea name="story" maxlength="1000" rows="2" placeholder="Where you found it, what happened when you messaged&hellip;"></textarea></label>
+        <label class="bo-check"><input type="checkbox" name="consent"><span>These are listings I found myself, and I&rsquo;m OK with them appearing in Volume II and on this site with names and faces blurred.</span></label>
+        <input class="bo-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="bo-err" role="alert" hidden></p>
+        <button class="bo-go" type="submit">Submit to the Freak Show</button>
+      </form>
+      <div class="bo-done" hidden>
+        <div class="bo-ticket"><span class="bo-t-k">Admit one &middot; Vol. II</span><b>Your freak has joined the show</b><span>If it makes the cut, it&rsquo;ll be exhibited in Volume II.</span></div>
+        <div class="bo-done-row"><button type="button" class="bo-link" data-bo-again>Submit another</button><button type="button" class="bo-link" data-bo-close>Back to the show</button></div>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -111,9 +174,10 @@
       <small><span id="hk-left">280</span> left · be rude to the listing, not to people</small>
     </form>
 </aside>
-<script src="pages.js?v=20261215d"></script>
-<script src="app.js?v=20261215d"></script>
-<script src="heckle-config.js?v=20261215d"></script>
-<script src="heckles.js?v=20261215d"></script>
+<script src="pages.js?v=20261215e"></script>
+<script src="app.js?v=20261215e"></script>
+<script src="heckle-config.js?v=20261215e"></script>
+<script src="heckles.js?v=20261215e"></script>
+<script src="boxoffice.js?v=20261215e"></script>
 </body>
 </html>
