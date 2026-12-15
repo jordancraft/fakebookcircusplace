@@ -1,0 +1,415 @@
+(function () {
+  'use strict';
+  var PAGES = window.BOOK.pages;
+  var N = PAGES.length;               // 104: cover, 102 inner pages, back cover
+  var LAST = N - 1;
+  var NS2 = (N - 2) / 2 + 2;          // cover + inner spreads + back cover
+  var view = 'two';
+  try { if (localStorage.getItem('fc-view') === 'one') view = 'one'; } catch (e) {}
+  function nspreads() { return view === 'one' ? N : NS2; }
+  var BAR = 56;
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var body = document.body;
+  var stage = $('#stage'), book = $('#book'), sideL = $('.side-l'), sideR = $('.side-r');
+  var feed = $('#feed'), where = $('#where');
+  var btnPrev = $('#btn-prev'), btnNext = $('#btn-next'), btnView = $('#btn-view');
+
+  // exhibit number -> page index
+  var exPage = {}, exNos = [];
+  PAGES.forEach(function (p, i) { if (p.no) { exPage[p.no] = i; exNos.push(p.no); } });
+  exNos.sort(function (a, b) { return a - b; });
+
+  function setHash(h) { try { history.replaceState(null, '', h || (location.pathname + location.search)); } catch (e) {} }
+  function pad(n) { return ('00' + n).slice(-3); }
+  function spreadPages(s) {
+    if (view === 'one') return [null, s];
+    if (s <= 0) return [null, 0];
+    if (s >= NS2 - 1) return [LAST, null];
+    return [2 * s - 1, 2 * s];
+  }
+  function spreadOf(i) { if (view === 'one') return i; return i <= 0 ? 0 : i >= LAST ? NS2 - 1 : Math.ceil(i / 2); }
+
+  // ---------- page factory ----------
+  function makePage(i, html) {
+    var d = document.createElement('div');
+    d.className = 'pg';
+    d.innerHTML = html != null ? html : PAGES[i].html;
+    d.dataset.page = i;
+    d.querySelectorAll('img').forEach(function (img) {
+      var m = /img\/exhibits\/ex(\d+)\.jpg/.exec(img.getAttribute('src') || '');
+      if (m) { img.classList.add('zoomable'); img.dataset.no = +m[1]; img.removeAttribute('loading'); }
+    });
+    return d;
+  }
+  function fill(el, i) {
+    el.textContent = '';
+    if (i != null) el.appendChild(makePage(i));
+  }
+
+  // ---------- labels ----------
+  function labelFor(list) {
+    var nos = [], title = null;
+    list.forEach(function (i) {
+      if (i == null) return;
+      var p = PAGES[i];
+      if (p.no) nos.push(p.no);
+      else if (/^(Act|Finale)/.test(p.label)) title = p.label.split(':')[0];
+      else if (!title) title = p.label;
+    });
+    if (title && /^(Act|Finale)/.test(title)) return title;
+    if (nos.length) return 'No. <b>' + pad(nos[0]) + (nos.length > 1 ? '–' + pad(nos[nos.length - 1]) : '') + '</b>';
+    return title || '';
+  }
+
+  // ---------- book mode ----------
+  var mode = null, cur = 0, busy = null, k = 1;
+
+  function layoutBook() {
+    var W = window.innerWidth, H = window.innerHeight - BAR;
+    k = view === 'one' ? Math.min((W - 48) / 960, (H - 36) / 768) : Math.min((W - 48) / 1920, (H - 36) / 768);
+    book.classList.toggle('single', view === 'one');
+    k = Math.max(k, 0.2);
+    book.style.setProperty('--k', k);
+  }
+  function setClosed(s) {
+    book.classList.toggle('closed-front', view === 'one' || s === 0);
+    book.classList.toggle('closed-back', view !== 'one' && s === NS2 - 1);
+  }
+  function renderSpread(s) {
+    var sp = spreadPages(s);
+    fill(sideL, sp[0]); fill(sideR, sp[1]);
+    setClosed(s);
+    cur = s;
+    updateChrome();
+    preload(s + 1); preload(s + 2); preload(s - 1);
+  }
+  function updateChrome() {
+    if (mode === 'book') {
+      where.innerHTML = labelFor(spreadPages(cur));
+      btnPrev.disabled = cur <= 0;
+      btnNext.disabled = cur >= nspreads() - 1;
+      var sp = spreadPages(cur), pi = sp[0] != null ? sp[0] : sp[1];
+      var h = pi === 0 ? ' ' : '#page-' + pi;
+      if (location.hash !== h) setHash(h === ' ' ? '' : h);
+    }
+  }
+  var preloaded = {};
+  function preload(s) {
+    if (s < 0 || s >= nspreads()) return;
+    spreadPages(s).forEach(function (i) {
+      if (i == null || preloaded[i]) return;
+      preloaded[i] = 1;
+      var re = /src="([^"]+)"/g, m;
+      while ((m = re.exec(PAGES[i].html))) { var im = new Image(); im.src = m[1]; }
+    });
+  }
+
+  function finishTurn() {
+    if (!busy) return;
+    var b = busy; busy = null;
+    clearTimeout(b.t);
+    if (b.leaf.parentNode) b.leaf.parentNode.removeChild(b.leaf);
+    renderSpread(b.to);
+  }
+  function turn(dir) {
+    if (busy) finishTurn();
+    var to = cur + dir;
+    if (to < 0 || to >= nspreads()) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { renderSpread(to); return; }
+    if (view === 'one') { turnSingle(dir, to); return; }
+    var now = spreadPages(cur), nxt = spreadPages(to);
+    var leaf = document.createElement('div');
+    leaf.className = 'leaf ' + (dir > 0 ? 'fwd' : 'back');
+    var a = document.createElement('div'); a.className = 'face a';
+    var b = document.createElement('div'); b.className = 'face b';
+    leaf.appendChild(a); leaf.appendChild(b);
+    if (dir > 0) {
+      fill(a, now[1]); fill(b, nxt[0]);
+      fill(sideR, nxt[1]);                 // revealed underneath
+    } else {
+      fill(a, now[0]); fill(b, nxt[1]);
+      fill(sideL, nxt[0]);
+    }
+    [a, b].forEach(function (f) { var pg = f.firstChild; if (pg) pg.style.transform = 'scale(' + k + ')'; });
+    book.appendChild(leaf);
+    setClosed(to);
+    busy = { leaf: leaf, to: to };
+    void leaf.offsetWidth;
+    leaf.classList.add('turning');
+    busy.t = setTimeout(finishTurn, 900);
+    cur = to; updateChrome(); cur = dir > 0 ? to - 1 : to + 1; // label early, state on finish
+    leaf.addEventListener('transitionend', function (e) { if (e.target === leaf && e.propertyName === 'transform') finishTurn(); });
+  }
+
+  function turnSingle(dir, to) {
+    var leaf = document.createElement('div');
+    leaf.className = 'leaf fwd single-leaf';
+    var a = document.createElement('div'); a.className = 'face a';
+    var b = document.createElement('div'); b.className = 'face b paper-ch-l';
+    leaf.appendChild(a); leaf.appendChild(b);
+    if (dir > 0) { fill(a, cur); fill(sideR, to); }
+    else { fill(a, to); }
+    var pg = a.firstChild; if (pg) pg.style.transform = 'scale(' + k + ')';
+    if (dir < 0) { leaf.style.transition = 'none'; leaf.classList.add('turning'); }
+    book.appendChild(leaf);
+    var from = cur;
+    busy = { leaf: leaf, to: to };
+    void leaf.offsetWidth;
+    if (dir > 0) leaf.classList.add('turning');
+    else { leaf.style.transition = ''; void leaf.offsetWidth; leaf.classList.remove('turning'); }
+    busy.t = setTimeout(finishTurn, 900);
+    cur = to; updateChrome(); cur = from;
+    leaf.addEventListener('transitionend', function (e) { if (e.target === leaf && e.propertyName === 'transform') finishTurn(); });
+  }
+
+  function setView(v) {
+    if (busy) finishTurn();
+    var sp = spreadPages(cur), keep = sp[1] != null ? sp[1] : sp[0];
+    if (view === 'two' && sp[0] != null && sp[1] != null && PAGES[sp[0]].no && !PAGES[sp[1]].no) keep = sp[0];
+    view = v;
+    try { localStorage.setItem('fc-view', v); } catch (e) {}
+    btnView.textContent = v === 'one' ? 'Two pages' : 'One page';
+    btnView.setAttribute('aria-label', v === 'one' ? 'Show two pages at a time' : 'Show one page at a time');
+    if (mode === 'book') { layoutBook(); renderSpread(spreadOf(keep)); }
+  }
+
+  // ---------- feed mode ----------
+  var feedBuilt = false, fk = 1, io = null;
+  function buildFeed() {
+    if (feedBuilt) return;
+    feedBuilt = true;
+    var frag = document.createDocumentFragment();
+    PAGES.forEach(function (p, i) {
+      if (p.kind === 'pano-r') return;
+      var slot = document.createElement('section');
+      slot.className = 'slot';
+      slot.id = 'feed-' + i;
+      slot.dataset.page = i;
+      var wide = p.kind === 'pano-l';
+      slot.dataset.wide = wide ? 1 : 0;
+      var pg = makePage(i, wide ? p.full : p.html);
+      if (wide) pg.style.width = '1920px';
+      pg.querySelectorAll('img').forEach(function (im) { im.setAttribute('loading', 'lazy'); });
+      slot.appendChild(pg);
+      frag.appendChild(slot);
+    });
+    feed.appendChild(frag);
+    io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (e) {
+        if (e.isIntersecting) {
+          var i = +e.target.dataset.page;
+          where.innerHTML = labelFor([i]);
+          var h = i === 0 ? '' : '#page-' + i;
+          if (location.hash !== h) setHash(h);
+        }
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    feed.querySelectorAll('.slot').forEach(function (s) { io.observe(s); });
+  }
+  function layoutFeed() {
+    var w = Math.min(window.innerWidth, 960);
+    feed.querySelectorAll('.slot').forEach(function (s) {
+      var wide = s.dataset.wide === '1';
+      var sc = w / (wide ? 1920 : 960);
+      s.style.height = (768 * sc) + 'px';
+      s.firstChild.style.transform = 'scale(' + sc + ')';
+    });
+  }
+  function feedGo(i, smooth) {
+    if (PAGES[i] && PAGES[i].kind === 'pano-r') i -= 1;
+    var el = document.getElementById('feed-' + i);
+    if (el) el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' });
+  }
+
+  // ---------- mode switching ----------
+  function wantMode() {
+    var W = window.innerWidth, H = window.innerHeight;
+    return (W >= 760 && W / H > 1.15) ? 'book' : 'feed';
+  }
+  function currentPage() {
+    if (mode === 'book') { var sp = spreadPages(cur); return sp[0] != null ? sp[0] : sp[1]; }
+    var best = 0, bd = 1e9, mid = window.innerHeight / 2;
+    feed.querySelectorAll('.slot').forEach(function (s) {
+      var r = s.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid);
+      if (d < bd) { bd = d; best = +s.dataset.page; }
+    });
+    return best;
+  }
+  function applyMode(page) {
+    var m = wantMode();
+    if (m !== mode) {
+      var keep = page != null ? page : (mode ? currentPage() : null);
+      mode = m;
+      body.classList.toggle('mode-book', m === 'book');
+      body.classList.toggle('mode-feed', m === 'feed');
+      book.hidden = m !== 'book';
+      feed.hidden = m !== 'feed';
+      stage.style.position = m === 'book' ? 'fixed' : 'static';
+      if (m === 'book') { layoutBook(); renderSpread(spreadOf(keep || 0)); }
+      else { buildFeed(); layoutFeed(); if (keep) feedGo(keep, false); }
+    } else if (m === 'book') { layoutBook(); renderSpread(cur); }
+    else layoutFeed();
+  }
+
+  function goPage(i, smooth) {
+    i = Math.max(0, Math.min(LAST, i));
+    if (mode === 'book') { if (busy) finishTurn(); renderSpread(spreadOf(i)); }
+    else feedGo(i, smooth);
+  }
+
+  function fromHash() {
+    var h = location.hash, m;
+    if ((m = /^#page-(\d+)$/.exec(h))) return +m[1];
+    if ((m = /^#exhibit-(\d+)$/.exec(h)) && exPage[+m[1]] != null) return exPage[+m[1]];
+    return null;
+  }
+
+  // ---------- contents ----------
+  var contents = $('#contents');
+  (function buildContents() {
+    var list = $('#contents-list');
+    var items = [{ k: '', t: 'Cover', p: 0 }, { k: '', t: 'Welcome to the Freak Show', p: 3 }, { k: '', t: 'Forewarning', p: 6 }];
+    PAGES.forEach(function (p, i) {
+      if (/^(Act|Finale)/.test(p.label) && p.label.indexOf(':') > 0) {
+        var parts = p.label.split(':');
+        items.push({ k: parts[0].trim().toUpperCase(), t: parts[1].trim(), p: i });
+      }
+    });
+    items.push({ k: '', t: 'Fin.', p: LAST - 3 }, { k: '', t: 'Back cover', p: LAST });
+    items.forEach(function (it) {
+      var li = document.createElement('li');
+      li.innerHTML = '<a href="#page-' + it.p + '" data-goto="' + it.p + '"><span class="k">' + it.k + '</span><span class="t">' + it.t +
+        '</span><span class="d"></span><span class="n">' + (it.p > 0 && it.p < LAST ? it.p - 1 : '') + '</span></a>';
+      list.appendChild(li);
+    });
+  })();
+  function openOverlay(el) { el.hidden = false; var c = el.querySelector('.close'); if (c) c.focus(); }
+  function closeOverlay(el) { el.hidden = true; }
+
+  // ---------- lightbox ----------
+  var lb = $('#lightbox'), lbImg = $('#lb-img'), lbNo = $('#lb-no'), lbCur = null;
+  function lbShow(no) {
+    lbCur = no;
+    var p = PAGES[exPage[no]];
+    var img = (p.html.match(/<img [^>]*>/) || [''])[0];
+    var alt = (img.match(/alt="([^"]*)"/) || ['', ''])[1];
+    lbImg.src = 'img/exhibits/ex' + pad(no) + '.jpg';
+    lbImg.alt = alt;
+    lbNo.textContent = 'No. ' + pad(no);
+    var i = exNos.indexOf(no);
+    [exNos[i - 1], exNos[i + 1]].forEach(function (n) { if (n) { var im = new Image(); im.src = 'img/exhibits/ex' + pad(n) + '.jpg'; } });
+  }
+  function lbStep(d) {
+    var i = exNos.indexOf(lbCur) + d;
+    if (i < 0 || i >= exNos.length) return;
+    lbShow(exNos[i]);
+  }
+  function lbOpen(no) { lbShow(no); openOverlay(lb); }
+  function lbClose() {
+    closeOverlay(lb);
+    if (lbCur != null) {
+      var pi = exPage[lbCur];
+      if (mode === 'book' && spreadOf(pi) !== cur) goPage(pi);
+      else if (mode === 'feed') feedGo(pi, false);
+    }
+  }
+  $('.lb-prev').addEventListener('click', function () { lbStep(-1); });
+  $('.lb-next').addEventListener('click', function () { lbStep(1); });
+
+  // ---------- events ----------
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var z = t.closest && t.closest('.zoomable');
+    if (z && !busy) { e.preventDefault(); lbOpen(+z.dataset.no); return; }
+    var g = t.closest && t.closest('[data-goto]');
+    if (g) { e.preventDefault(); closeOverlay(contents); goPage(+g.dataset.goto, true); return; }
+    if (t.closest && t.closest('[data-close]')) { var ov = t.closest('.overlay'); if (ov === lb) lbClose(); else closeOverlay(ov); return; }
+    if (t === lb || t === contents) { if (t === lb) lbClose(); else closeOverlay(contents); return; }
+    if (mode === 'book' && lb.hidden && contents.hidden) {
+      if (view === 'one' && t.closest('.side-r')) { var r = sideR.getBoundingClientRect(); turn(e.clientX < r.left + r.width * 0.3 ? -1 : 1); }
+      else if (t.closest('.side-r') || t.closest('.leaf.fwd')) turn(1);
+      else if (t.closest('.side-l') || t.closest('.leaf.back')) turn(-1);
+    }
+  });
+  btnView.addEventListener('click', function () { setView(view === 'one' ? 'two' : 'one'); });
+  btnPrev.addEventListener('click', function () { turn(-1); });
+  btnNext.addEventListener('click', function () { turn(1); });
+  $('#btn-contents').addEventListener('click', function () { openOverlay(contents); });
+  $('#btn-random').addEventListener('click', function () {
+    var no = exNos[Math.floor(Math.random() * exNos.length)];
+    goPage(exPage[no], true);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!lb.hidden) {
+      if (e.key === 'Escape') lbClose();
+      else if (e.key === 'ArrowRight') lbStep(1);
+      else if (e.key === 'ArrowLeft') lbStep(-1);
+      return;
+    }
+    if (!contents.hidden) { if (e.key === 'Escape') closeOverlay(contents); return; }
+    if (mode !== 'book') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); turn(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turn(-1); }
+    else if (e.key === 'Home') goPage(0);
+    else if (e.key === 'End') goPage(LAST);
+  });
+
+  // swipe: book pages and lightbox
+  var tx = null, ty = null;
+  document.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; } }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (tx == null) return;
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    tx = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (!lb.hidden) lbStep(dx < 0 ? 1 : -1);
+    else if (mode === 'book') turn(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  var rt;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { applyMode(); }, 120); });
+  window.addEventListener('hashchange', function () { var p = fromHash(); if (p != null) goPage(p); });
+
+  // ---------- loader ----------
+  var loader = $('#loader'), ldNo = $('#ld-no');
+  (function bulbs() {
+    var g = loader.querySelector('.bulbs'), n = 20, out = '';
+    for (var i = 0; i < n; i++) {
+      var a = Math.PI * (0.92 + 1.16 * i / (n - 1)), x = 130 + 118 * Math.cos(a), y = 150 + 118 * Math.sin(a);
+      out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.2" style="animation-delay:' + (-(i % 4) * 0.3).toFixed(2) + 's"/>';
+    }
+    g.innerHTML = out;
+  })();
+  function runLoader() {
+    var urls = ['img/wood.jpg', 'img/cover.jpg', 'img/panorama-outside.jpg', 'img/paper/charcoal-l.jpg', 'img/paper/charcoal-r.jpg',
+      'img/paper/black.jpg', 'img/paper/red.jpg', 'img/paper/stripes.jpg', 'img/paper/glue.jpg'];
+    var p0 = fromHash();
+    if (p0) (PAGES[p0].html.match(/img\/exhibits\/ex\d+\.jpg/g) || []).forEach(function (u) { urls.push(u); });
+    var done = 0, total = urls.length + 1, shown = 0, target = 0, t0 = Date.now(), finished = false;
+    function tick() {
+      if (shown < target) shown = Math.min(target, shown + 2);
+      ldNo.textContent = 'No. ' + pad(shown);
+      if (shown >= 84 && Date.now() - t0 > 1400) { finish(); return; }
+      requestAnimationFrame(tick);
+    }
+    function bump() { done++; target = Math.round(84 * done / total); }
+    function finish() {
+      if (finished) return; finished = true;
+      loader.classList.add('done');
+      body.classList.remove('is-loading');
+      setTimeout(function () { loader.hidden = true; }, 700);
+    }
+    urls.forEach(function (u) { var im = new Image(); im.onload = im.onerror = bump; im.src = u; });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(bump); else bump();
+    requestAnimationFrame(tick);
+    setTimeout(function () { target = 84; }, 8000);
+  }
+
+  // ---------- boot ----------
+  btnView.textContent = view === 'one' ? 'Two pages' : 'One page';
+  applyMode(fromHash() || 0);
+  runLoader();
+})();

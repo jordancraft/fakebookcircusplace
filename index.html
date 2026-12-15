@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fakebook Circusplace</title>
+<meta name="claude:search" content="The web edition of Fakebook Circusplace, a cursed coffee table book of 84 unhinged online marketplace listings presented as freak show exhibits. Readers turn the pages of a dark red and charcoal carnival-styled book, open the table of contents, and click any screenshot to zoom in. On phones it becomes a scrolling feed. Think vintage circus sideshow meets scrapbook.">
+<meta name="description" content="A cursed coffee table book. 84 real marketplace listings, exhibited without comment. Brought to you by Craft Creative.">
+<meta name="theme-color" content="#1A1513">
+<meta property="og:type" content="book">
+<meta property="og:title" content="Fakebook Circusplace">
+<meta property="og:description" content="Welcome to the greatest show within a 25-mile radius. 84 exhibits. No lowball offers.">
+<meta property="og:image" content="https://craftcreative.studio/img/og-cover.jpg">
+<meta property="og:url" content="https://craftcreative.studio/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.png">
+<link rel="preload" href="fonts/sancreek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/special-elite.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="is-loading">
+
+<div id="loader" class="loader" role="status" aria-label="Loading">
+  <svg class="tent" viewBox="0 0 260 260" aria-hidden="true">
+    <defs>
+      <clipPath id="tb"><path d="M62 150 H198 L206 214 H54 Z"/></clipPath>
+      <clipPath id="tr"><path d="M130 58 L208 150 H52 Z"/></clipPath>
+    </defs>
+    <g class="bulbs"></g>
+    <line x1="130" y1="58" x2="130" y2="30" stroke="#E9D59A" stroke-width="3"/>
+    <path class="flag" d="M131 30 L156 36 L131 43 Z" fill="#E8251B"/>
+    <g clip-path="url(#tr)">
+      <rect x="40" y="50" width="180" height="110" fill="#F4EEE3"/>
+      <g fill="#B02D1E"><path d="M130 58 L95 160 H113 Z"/><path d="M130 58 L131 160 H149 Z"/><path d="M130 58 L167 160 H185 Z"/><path d="M130 58 L59 160 H77 Z"/><path d="M130 58 L203 160 H221 Z"/></g>
+    </g>
+    <g fill="#B02D1E" stroke="#4A0F0F" stroke-width="1.5">
+      <path d="M52 150 q9 14 17 0 q9 14 17 0 q9 14 17 0 q9 14 17 0 q9 14 17 0 q9 14 17 0 q9 14 17 0 q9 14 17 0 q9 14 17 0 z"/>
+    </g>
+    <g clip-path="url(#tb)">
+      <rect x="40" y="150" width="180" height="70" fill="#F4EEE3"/>
+      <g fill="#B02D1E"><rect x="54" y="150" width="17" height="70"/><rect x="88" y="150" width="17" height="70"/><rect x="122" y="150" width="17" height="70"/><rect x="156" y="150" width="17" height="70"/><rect x="190" y="150" width="17" height="70"/></g>
+    </g>
+    <path d="M114 214 V186 q16 -22 32 0 V214 Z" fill="#1A1513"/>
+    <path class="eye" d="M124 196 q6 -5 12 0 q-6 5 -12 0z" fill="#E9D59A"/>
+    <line x1="48" y1="214" x2="212" y2="214" stroke="#4A0F0F" stroke-width="3"/>
+  </svg>
+  <div class="ld-label"><span class="lb-ex">EXHIBIT</span> <span id="ld-no" class="lb-no">No. 000</span></div>
+</div>
+
+<main id="stage" aria-live="polite">
+  <div id="book" class="book">
+    <div class="side side-l"></div>
+    <div class="side side-r"></div>
+    <div class="spine" aria-hidden="true"></div>
+  </div>
+  <div id="feed" class="feed" hidden></div>
+</main>
+
+<nav id="bar" class="bar" aria-label="Book navigation">
+  <button class="btn btn-logo" id="btn-contents" type="button" aria-haspopup="dialog" aria-label="Contents"><span class="logo" aria-hidden="true"><span>Fakebook</span><span>Circusplace</span></span><span class="lbl">Contents</span></button>
+  <div class="bar-mid">
+    <button class="btn arrow" id="btn-prev" type="button" aria-label="Previous page">&#9664;</button>
+    <span id="where" class="where">Cover</span>
+    <button class="btn arrow" id="btn-next" type="button" aria-label="Next page">&#9654;</button>
+  </div>
+  <div class="bar-end">
+    <button class="btn" id="btn-view" type="button">One page</button>
+    <button class="btn" id="btn-random" type="button" title="Jump to a random exhibit">Step right up</button>
+  </div>
+</nav>
+
+<div id="contents" class="overlay" role="dialog" aria-modal="true" aria-label="Contents" hidden>
+  <div class="contents-card">
+    <button class="close" type="button" data-close aria-label="Close">&times;</button>
+    <div class="logo logo-lg" role="img" aria-label="Fakebook Circusplace"><span>Fakebook</span><span>Circusplace</span></div>
+    <h2>The Program</h2>
+    <ol id="contents-list"></ol>
+  </div>
+</div>
+
+<div id="lightbox" class="overlay lightbox" role="dialog" aria-modal="true" aria-label="Exhibit" hidden>
+  <button class="close" type="button" data-close aria-label="Close">&times;</button>
+  <button class="lb-arrow lb-prev" type="button" aria-label="Previous exhibit">&#9664;</button>
+  <figure>
+    <div class="lb-frame"><img id="lb-img" alt=""></div>
+    <figcaption><span class="lb-ex">EXHIBIT</span> <span id="lb-no" class="lb-no"></span></figcaption>
+  </figure>
+  <button class="lb-arrow lb-next" type="button" aria-label="Next exhibit">&#9654;</button>
+</div>
+
+<noscript><p class="noscript">The Freak Show requires JavaScript. The exhibits are not responsible for their own behavior.</p></noscript>
+
+<script src="pages.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
